@@ -61,3 +61,16 @@ test('restores the scroll position when coming back', async ({ page }) => {
 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(2400);
 });
+
+test('goes back to the top of a long list', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('list', { name: 'Products' })).toBeVisible();
+  const button = page.getByRole('button', { name: 'Back to top' });
+  await expect(button).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await button.click();
+
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toBeHidden();
+});

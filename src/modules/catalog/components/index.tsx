@@ -1,3 +1,4 @@
+import BackToTopButton from '../../../shared/components/BackToTopButton';
 import ErrorMessage from '../../../shared/components/ErrorMessage';
 import useDebounce from '../../../shared/hooks/useDebounce';
 import useGetAssets from '../apiCalls/useGetAssets';
@@ -68,6 +69,8 @@ const Catalog = () => {
           onRetry={data ? fetchNextPage : refetch}
         />
       )}
+
+      <BackToTopButton />
     </>
   );
 };
