@@ -1,4 +1,4 @@
-import type { Asset } from '../types';
+import type { Asset } from '../types/assets';
 
 export const createMockAssets = (count: number, startNumber = 0): Asset[] =>
   Array.from({ length: count }, (_, index) => {

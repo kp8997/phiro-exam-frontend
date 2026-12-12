@@ -54,9 +54,7 @@ test('restores the scroll position when coming back', async ({ page }) => {
   await expect(grid.getByRole('link').first()).not.toBeInViewport();
 
   await page.mouse.click(100, 400);
-  await expect(
-    page.getByRole('heading', { name: 'Product detail' })
-  ).toBeInViewport();
+  await expect(page.getByTestId('product-viewer')).toBeInViewport();
   await page.goBack();
 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(2400);

@@ -1,7 +1,7 @@
 import { Link, generatePath } from 'react-router';
 
 import { ROUTES } from '../../../routes/constants';
-import type { Asset } from '../types';
+import type { Asset } from '../../../shared/types/assets';
 
 type ProductCardProps = {
   product: Asset;

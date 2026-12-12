@@ -3,7 +3,7 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 import { CARD_HEIGHT } from '../constants';
 import useColumnCount from '../hooks/useColumnCount';
-import type { Asset } from '../types';
+import type { Asset } from '../../../shared/types/assets';
 import ProductCard from './ProductCard';
 
 const OVERSCAN_ROWS = 2;
@@ -48,7 +48,7 @@ const ProductGrid = ({
       {virtualItems.map(({ index, lane, start }) => (
         <li
           key={products[index].id}
-          className="absolute top-0 p-2"
+          className="absolute top-0 p-2 transition-opacity duration-200 starting:opacity-0"
           style={{
             width: `${100 / columnCount}%`,
             height: CARD_HEIGHT,

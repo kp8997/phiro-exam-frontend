@@ -9,6 +9,7 @@
   --color-text: #292524;
   --color-text-subdued: #57534e;
   --color-accent: #1f5f4a;
+  --color-accent-hover: #174a39;
 }
 
 @layer base {

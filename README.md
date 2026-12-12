@@ -2,7 +2,7 @@
 
 Frontend for the Phiro take-home test: a product catalog, a product detail page and a job status page.
 
-> Status: the catalog page is done. The product detail and job pages are placeholders.
+> Status: the catalog and product detail pages are done. The job page is a placeholder.
 
 ## Project note for Phiro
 
@@ -18,9 +18,14 @@ The folder structure and coding conventions follow the style I use in my work at
 
 ### Design stuff
 
-- At first, I keep really simple design for those pages compare to my portfolio website, no fancy style, animation, transition effects for this take-home project. 
+- At first, I keep really simple design for those pages compare to my portfolio website, no fancy style, animation, transition effects for this take-home project.
 - Focus on feature and UX rather than design.
 - When most of feature are accomplished, I'll gradually enhance the design as well as animation
+- Consult color palette on Pinterest for interior design style
+
+### 3D feature
+
+- Use AI to assist
 
 ###
 
@@ -131,7 +136,7 @@ Tests live in a `__tests__` folder next to the code and end in `.spec.ts(x)`.
 
 ## Stack
 
-React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, Tailwind CSS, Vitest, React Testing Library, Playwright and nginx (Docker).
+React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Vitest, React Testing Library, Playwright and nginx (Docker).
 
 ## AI disclosure
 

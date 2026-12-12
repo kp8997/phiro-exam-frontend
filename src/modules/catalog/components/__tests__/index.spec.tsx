@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import renderRoute from '../../../../testHelpers/renderRoute';
-import { createMockAssets } from '../../__mockData__/assets';
+import { createMockAssets } from '../../../../shared/__mockData__/assets';
 
 const ASSETS_ENDPOINT = 'path:/api/assets';
 
@@ -90,6 +90,29 @@ describe('Catalog', () => {
     expect(fetchMock.callHistory.calls()).toHaveLength(2);
   });
 
+  it('keeps the current products until the new results arrive', async () => {
+    mockAssets(
+      { q: '', cursor: '' },
+      { items: createMockAssets(1), next_cursor: null, total: 1 }
+    );
+    fetchMock.get(
+      ASSETS_ENDPOINT,
+      { items: createMockAssets(1, 7), next_cursor: null, total: 1 },
+      { query: { q: '7', cursor: '' }, delay: 100 }
+    );
+    renderRoute('/');
+    await screen.findByText('Stella poster 0');
+
+    await userEvent.type(screen.getByRole('searchbox'), '7');
+    await waitFor(() => expect(fetchMock.callHistory.calls()).toHaveLength(2));
+
+    expect(screen.getByText('Stella poster 0')).toBeVisible();
+    expect(
+      screen.queryByRole('status', { name: 'Loading products' })
+    ).not.toBeInTheDocument();
+    expect(await screen.findByText('Stella poster 7')).toBeVisible();
+  });
+
   it('clears a search without results', async () => {
     mockAssets(
       { q: 'chair', cursor: '' },
@@ -101,7 +124,9 @@ describe('Catalog', () => {
     );
     renderRoute('/?q=chair');
 
-    expect(await screen.findByText('No products match “chair”')).toBeVisible();
+    expect(
+      await screen.findByText('No products match your search')
+    ).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 
     expect(await screen.findByText('Stella poster 0')).toBeVisible();

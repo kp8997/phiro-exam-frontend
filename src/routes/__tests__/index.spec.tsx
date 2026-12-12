@@ -5,11 +5,10 @@ import renderRoute from '../../testHelpers/renderRoute';
 
 describe('appRoutes', () => {
   beforeEach(() => {
-    fetchMock.mockGlobal().get('path:/api/assets', {
-      items: [],
-      next_cursor: null,
-      total: 0,
-    });
+    fetchMock
+      .mockGlobal()
+      .get('path:/api/assets', { items: [], next_cursor: null, total: 0 })
+      .get('path:/api/products/ast_00042/frames', 500);
   });
 
   afterEach(() => {
@@ -18,7 +17,7 @@ describe('appRoutes', () => {
 
   it.each([
     { path: '/', heading: 'Catalog' },
-    { path: '/products/ast_00042', heading: 'Product detail' },
+    { path: '/products/ast_00042', heading: 'ast_00042' },
     { path: '/jobs', heading: 'Jobs' },
     { path: '/unknown', heading: 'Page not found' },
   ])('renders $heading at $path', async ({ path, heading }) => {

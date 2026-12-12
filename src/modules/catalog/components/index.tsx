@@ -17,6 +17,7 @@ const Catalog = () => {
     data,
     error,
     isPending,
+    isPlaceholderData,
     isFetching,
     isFetchingNextPage,
     hasNextPage,
@@ -41,19 +42,21 @@ const Catalog = () => {
 
       {isPending && <ProductGridSkeleton />}
 
-      {data?.total === 0 && (
-        <EmptyState
-          keyword={debouncedKeyword}
-          onClearSearch={() => setKeyword('')}
-        />
-      )}
-
-      {data && data.total > 0 && (
-        <ProductGrid
-          products={data.products}
-          canLoadMore={hasNextPage && !isFetching && !error}
-          onLoadMore={fetchNextPage}
-        />
+      {data && (
+        <div
+          aria-busy={isPlaceholderData}
+          className="transition-opacity duration-200 aria-busy:opacity-50 aria-busy:delay-300"
+        >
+          {data.total === 0 ? (
+            <EmptyState onClearSearch={() => setKeyword('')} />
+          ) : (
+            <ProductGrid
+              products={data.products}
+              canLoadMore={hasNextPage && !isFetching && !error}
+              onLoadMore={fetchNextPage}
+            />
+          )}
+        </div>
       )}
 
       {isFetchingNextPage && (

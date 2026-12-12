@@ -1,7 +1,11 @@
-import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  type InfiniteData,
+} from '@tanstack/react-query';
 
 import request from '../../../shared/api/request';
-import type { GetAssetsResponse } from '../types';
+import type { GetAssetsResponse } from '../../../shared/types/assets';
 
 const PAGE_SIZE = 100;
 
@@ -34,6 +38,7 @@ const useGetAssets = (keyword: string) =>
     initialPageParam: '',
     getNextPageParam: lastPage => lastPage.next_cursor,
     select: selectProducts,
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
   });
 
