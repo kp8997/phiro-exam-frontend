@@ -20,7 +20,7 @@ The folder structure and coding conventions follow the style I use in my work at
 - Inspired from my previous work at Employment Hero too, the naming and the file type like apiCalls, hooks, utils, component.
 - I use `index.tsx` as the entry point for each module.
 - All components should be lazy-loaded.
-- External libraries: Use `useQuery` hook from TanStack Query for data fetching and caching. Use `useInfinite` hook from TanStack Query for pagination.
+- External libraries: Use `useQuery` hook from TanStack Query for data fetching and caching. Use `useInfiniteQuery` hook from TanStack Query for pagination.
 
 ### Design stuff
 
@@ -31,6 +31,7 @@ The folder structure and coding conventions follow the style I use in my work at
 
 ### Keyboard Support
 
+- Use AI to assist
 - Based on the Web Content Accessibility Guidelines (WCAG) for keyboard and screen reader support.
 - The focus follows the user: to the new page after navigation, to the search box after clearing it, and to the order after cancelling it.
 - Screen readers announce the position of each product in the full list, for example 5 of 10,000, because only the visible products are in the page.
@@ -56,7 +57,7 @@ In Safari, links need `Option+Tab`, unless "Press Tab to highlight each item on 
 
 - I manually tested on my real device for desktop, mobile, and tablet devices
 - I tested all the pages for across different browsers like chrome, safari,firefox
-- I tested on performance for different network conditions (fast, slow, on 4g, on 3g, on slow 3g, offline, etc)
+- I tested on performance for different network conditions (fast, slow, on 4g, on 3g, on slow 3g, etc)
 - I tested on behaviors like hover, clicking, typing, scrolling, touching, dragging, swiping, pinch and zoom
 
 ## Requirements
