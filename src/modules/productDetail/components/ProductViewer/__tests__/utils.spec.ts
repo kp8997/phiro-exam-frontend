@@ -1,6 +1,7 @@
 import {
   getNearestIndex,
   getRotatedIndex,
+  getZoomText,
   keepInsideViewer,
   sortFromCoarseToFine,
 } from '../utils';
@@ -57,5 +58,15 @@ describe('getNearestIndex', () => {
 
   it('returns the first frame when nothing is loaded', () => {
     expect(getNearestIndex(5, [], 36)).toBe(0);
+  });
+});
+
+describe('getZoomText', () => {
+  it.each([
+    { scale: 1, expected: '1×' },
+    { scale: 2.4639, expected: '2.5×' },
+    { scale: 4, expected: '4×' },
+  ])('returns $expected for $scale', ({ scale, expected }) => {
+    expect(getZoomText(scale)).toBe(expected);
   });
 });

@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react';
-import { Link, createSearchParams } from 'react-router';
+import { Link } from 'react-router';
 
-import { ROUTES } from '../../../routes/constants';
 import Skeleton from '../../../shared/components/Skeleton';
 import { ASSET_STATUSES } from '../../../shared/constants/assetStatuses';
 import type { Asset } from '../../../shared/types/assets';
-
-const getProjectLink = (project: string) => ({
-  pathname: ROUTES.CATALOG,
-  search: createSearchParams({ project }).toString(),
-});
+import { getProjectLink } from '../utils';
 
 type DetailProps = {
   label: string;

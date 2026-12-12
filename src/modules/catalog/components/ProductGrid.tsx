@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
+import ProductCard from '../../../shared/components/ProductCard';
+import ProductCardSkeleton from '../../../shared/components/ProductCardSkeleton';
 import type { Asset } from '../../../shared/types/assets';
 import useColumnCount from '../hooks/useColumnCount';
-import ProductCard from './ProductCard';
-import ProductCardSkeleton from './ProductCardSkeleton';
 
 const CARD_HEIGHT = 240;
 const OVERSCAN_ROWS = 2;

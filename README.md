@@ -2,6 +2,8 @@
 
 Frontend for the Phiro take-home test: a product catalog, a product detail page and a job status page.
 
+In the app, a "job" from the brief is called an "order", because that is the word a furniture customer knows. The "Order" button starts the long-running job and the "Orders" page is the job status page.
+
 ## Project note for Phiro
 
 ### Project Scaffold
@@ -58,7 +60,14 @@ http://localhost:8000/health should return `{"status":"ok","assets_loaded":10000
 
 ### 2. Start the frontend
 
-Choose one of the two options, and run the commands in the folder of this repository.
+Outside the `phiro-mock-backend` folder:
+
+```bash
+git clone https://github.com/kp8997/phiro-exam-frontend.git
+cd phiro-exam-frontend
+```
+
+Then choose one of the two options and run its commands in this folder.
 
 #### Option A: Docker
 
@@ -145,6 +154,4 @@ React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-ge
 
 ## Myself & AI disclosure
 
-The page structure and flow as well as overall details of those pages are my design and implementation. 
-
-This project is built initially with the help of Claude Code (Anthropic), which generated the project scaffold, and page UIs with some animations, and this README of instruction part.
+I directed this project: the stack, code conventions, design direction, UX decisions and testing on real devices. Claude Code (Anthropic) wrote most of the code under my direction, including the pages, the tests and the setup part of this README.

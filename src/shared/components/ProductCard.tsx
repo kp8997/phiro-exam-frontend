@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Link, generatePath } from 'react-router';
 
-import { ROUTES } from '../../../routes/constants';
-import Badge from '../../../shared/components/Badge';
-import FadeImage from '../../../shared/components/FadeImage';
-import { ASSET_STATUSES } from '../../../shared/constants/assetStatuses';
-import type { Asset } from '../../../shared/types/assets';
+import { ROUTES } from '../../routes/constants';
+import Badge from './Badge';
+import FadeImage from './FadeImage';
+import { ASSET_STATUSES } from '../constants/assetStatuses';
+import type { Asset } from '../types/assets';
 
 type ProductCardProps = {
   product: Asset;

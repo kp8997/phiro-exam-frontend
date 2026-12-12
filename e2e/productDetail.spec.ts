@@ -131,3 +131,31 @@ test('orders a product and opens the orders page', async ({ page }) => {
   await page.getByRole('link', { name: 'Track your orders' }).click();
   await expect(page).toHaveURL('/jobs');
 });
+
+test('rotates automatically and stops when the user drags', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Mouse only');
+  await page.getByRole('button', { name: 'Rotate automatically' }).click();
+  await expect(page.getByAltText('Product at 90°')).toBeVisible();
+
+  const { x, y } = await getViewerCenter(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 24, y, { steps: 4 });
+  await page.mouse.up();
+
+  await expect(
+    page.getByRole('button', { name: 'Rotate automatically' })
+  ).toBeVisible();
+});
+
+test('opens another product of the same project', async ({ page }) => {
+  const section = page.getByRole('region', { name: 'More from Linden Park' });
+  await section.getByRole('listitem').first().getByRole('link').click();
+
+  await expect(page).not.toHaveURL(PRODUCT_URL);
+  await expect(page.getByText('Linden Park').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useGesture } from '@use-gesture/react';
 
 import { CENTER, MAX_SCALE, MIN_SCALE } from './constants';
+import useAutoRotate from './useAutoRotate';
 import { clamp, getRotatedIndex, keepInsideViewer } from './utils';
 
 const useViewerGestures = (frameCount: number) => {
@@ -11,11 +12,17 @@ const useViewerGestures = (frameCount: number) => {
   const [scale, setScale] = useState(MIN_SCALE);
   const [position, setPosition] = useState(CENTER);
 
+  const { isAutoRotating, toggleAutoRotate, stopAutoRotate } = useAutoRotate({
+    frameCount,
+    setFrameIndex,
+  });
+
   const isZoomed = scale > MIN_SCALE;
 
   const rotateTo = (newIndex: number) => {
     setFrameIndex(newIndex);
     setHasRotated(true);
+    stopAutoRotate();
   };
 
   const zoomTo = (newScale: number) => {
@@ -76,6 +83,8 @@ const useViewerGestures = (frameCount: number) => {
     frameIndex,
     rotateTo,
     hasRotated,
+    isAutoRotating,
+    toggleAutoRotate,
     scale,
     zoomTo,
     position,

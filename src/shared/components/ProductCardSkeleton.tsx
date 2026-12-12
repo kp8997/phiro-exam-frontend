@@ -1,7 +1,7 @@
-import Skeleton from '../../../shared/components/Skeleton';
+import Skeleton from './Skeleton';
 
 type ProductCardSkeletonProps = {
-  delayMs: number;
+  delayMs?: number;
 };
 
 const ProductCardSkeleton = ({ delayMs }: ProductCardSkeletonProps) => (

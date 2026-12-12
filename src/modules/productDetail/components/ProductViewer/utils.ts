@@ -49,3 +49,5 @@ export const getNearestIndex = (
         : nearestIndex,
     loadedIndexes[0] ?? 0
   );
+
+export const getZoomText = (scale: number) => `${Number(scale.toFixed(1))}×`;

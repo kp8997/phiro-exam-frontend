@@ -1,5 +1,11 @@
 import fetchMock from '@fetch-mock/vitest';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createMockAssets } from '../../../../shared/__mockData__/assets';
@@ -33,6 +39,11 @@ describe('ProductDetail', () => {
         'path:/api/assets',
         { items: createMockAssets(1, 1234), next_cursor: null, total: 1 },
         { query: { q: '1234' } }
+      )
+      .get(
+        'path:/api/assets',
+        { items: createMockAssets(7, 1230), next_cursor: null, total: 7 },
+        { query: { project: 'Nordic Loft' } }
       );
   });
 
@@ -80,6 +91,45 @@ describe('ProductDetail', () => {
       expect(screen.getByText('Drag to see every side')).not.toBeVisible();
     });
 
+    it('rotates automatically until the user takes over', async () => {
+      vi.stubGlobal('Image', LoadedImage);
+      renderRoute(PRODUCT_ROUTE);
+      fireEvent.load(await screen.findByAltText('Product at 0°'));
+      const playButton = screen.getByRole('button', {
+        name: 'Rotate automatically',
+      });
+      await waitFor(() => expect(playButton).toBeEnabled());
+
+      await userEvent.click(playButton);
+      expect(await screen.findByAltText('Product at 20°')).toBeVisible();
+
+      fireEvent.change(screen.getByRole('slider', { name: 'Rotate product' }), {
+        target: { value: '9' },
+      });
+      expect(
+        screen.getByRole('button', { name: 'Rotate automatically' })
+      ).toBeVisible();
+      expect(screen.getByAltText('Product at 90°')).toBeVisible();
+    });
+
+    it('shows other products of the same project', async () => {
+      renderRoute(PRODUCT_ROUTE);
+
+      const section = await screen.findByRole('region', {
+        name: 'More from Nordic Loft',
+      });
+
+      expect(
+        await within(section).findByRole('link', { name: /Stella poster 1230/ })
+      ).toHaveAttribute('href', '/products/ast_1230');
+      expect(
+        within(section).queryByRole('link', { name: /Stella poster 1234/ })
+      ).not.toBeInTheDocument();
+      expect(
+        within(section).getByRole('link', { name: 'View all' })
+      ).toHaveAttribute('href', '/?project=Nordic+Loft');
+    });
+
     it('zooms between the minimum and maximum scale', async () => {
       renderRoute(PRODUCT_ROUTE);
       const zoomIn = await screen.findByRole('button', { name: 'Zoom in' });
@@ -91,6 +141,8 @@ describe('ProductDetail', () => {
       await userEvent.click(zoomIn);
 
       expect(zoomIn).toBeDisabled();
+      expect(screen.getByText('4×')).toBeVisible();
+      expect(screen.getByText('0°')).toBeVisible();
       expect(zoomOut).toBeEnabled();
     });
 
@@ -184,7 +236,9 @@ describe('ProductDetail', () => {
     expect(
       screen.getByRole('heading', { name: 'Stella poster 1234' })
     ).toBeVisible();
-    expect(fetchMock).not.toHaveFetched('path:/api/assets');
+    expect(fetchMock).not.toHaveFetched('path:/api/assets', {
+      query: { q: '1234' },
+    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(router.state.location.search).toBe('?q=1234');

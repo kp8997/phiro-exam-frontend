@@ -10,6 +10,7 @@ import useGetProduct from '../apiCalls/useGetProduct';
 import OrderProduct from './OrderProduct';
 import ProductInfo from './ProductInfo';
 import ProductViewer from './ProductViewer';
+import RelatedProducts from './RelatedProducts';
 
 const ProductDetail = () => {
   const { productId = '' } = useParams();
@@ -53,6 +54,7 @@ const ProductDetail = () => {
           />
         </div>
       </div>
+      {product && <RelatedProducts product={product} />}
     </>
   );
 };
