@@ -10,7 +10,6 @@ class ApiError extends Error {
 
   readonly code: string;
 
-  /** Seconds to wait before the next request, sent with a 429. */
   readonly retryAfter?: number;
 
   constructor({ status, code, message, retryAfter }: ApiErrorParams) {

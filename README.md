@@ -2,13 +2,25 @@
 
 Frontend for the Phiro take-home test: a product catalog, a product detail page and a job status page.
 
-> Status: project scaffold. The pages are placeholders, except for the product count on the catalog page, which comes from the backend.
+> Status: the catalog page is done. The product detail and job pages are placeholders.
 
-## Note
+## Project note for Phiro
 
 ### Project Scaffold
 
 The folder structure and coding conventions follow the style I use in my work at Employment Hero.
+
+### Component design
+
+- Inspired from my previous work at Employment Hero too, the naming and the file type like apiCalls, hooks, utils, component.
+- I use `index.tsx` as the entry point for each module.
+- All components should be lazy-loaded.
+
+### Design stuff
+
+- At first, I keep really simple design for those pages compare to my portfolio website, no fancy style, animation, transition effects for this take-home project. 
+- Focus on feature and UX rather than design.
+- When most of feature are accomplished, I'll gradually enhance the design as well as animation
 
 ###
 
@@ -96,7 +108,7 @@ npm run build
 npm run preview
 ```
 
-## Project structure
+## Project structure - Example on a module
 
 ```
 src/
@@ -123,4 +135,4 @@ React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, Tailwin
 
 ## AI disclosure
 
-This project is built with the help of Claude Code (Anthropic), which generated the scaffold, tests and this README.
+This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, simple layout of pages, the tests and this README.

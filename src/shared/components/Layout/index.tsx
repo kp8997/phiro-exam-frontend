@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 
 import Header from './Header';
 
@@ -11,6 +11,7 @@ const Layout = () => (
         <Outlet />
       </Suspense>
     </main>
+    <ScrollRestoration />
   </div>
 );
 

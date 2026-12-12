@@ -3,12 +3,29 @@
 @theme {
   --color-background: #fafaf9;
   --color-surface: #ffffff;
+  --color-placeholder: #efedeb;
   --color-border: #e7e5e4;
+  --color-border-strong: #8a827c;
   --color-text: #292524;
   --color-text-subdued: #57534e;
+  --color-accent: #1f5f4a;
 }
 
-body {
-  background-color: var(--color-background);
-  color: var(--color-text);
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    accent-color: var(--color-accent);
+    caret-color: var(--color-accent);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

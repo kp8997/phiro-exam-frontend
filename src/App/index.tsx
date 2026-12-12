@@ -1,14 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 
-import AppRoutes from '../routes';
+import appRoutes from '../routes';
 import queryClient from '../shared/api/queryClient';
+
+const router = createBrowserRouter(appRoutes);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </QueryClientProvider>
 );
 

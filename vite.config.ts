@@ -4,7 +4,6 @@ import { defineConfig } from 'vitest/config';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:8000';
 
-// Same origin as the app, so image URLs from the API can be used as they are.
 const proxy = {
   '/api': API_URL,
   '/img': API_URL,

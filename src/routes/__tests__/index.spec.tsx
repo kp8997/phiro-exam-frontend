@@ -1,10 +1,9 @@
 import fetchMock from '@fetch-mock/vitest';
 import { screen } from '@testing-library/react';
 
-import AppRoutes from '..';
-import renderWithProviders from '../../testHelpers/renderWithProviders';
+import renderRoute from '../../testHelpers/renderRoute';
 
-describe('AppRoutes', () => {
+describe('appRoutes', () => {
   beforeEach(() => {
     fetchMock.mockGlobal().get('path:/api/assets', {
       items: [],
@@ -23,7 +22,7 @@ describe('AppRoutes', () => {
     { path: '/jobs', heading: 'Jobs' },
     { path: '/unknown', heading: 'Page not found' },
   ])('renders $heading at $path', async ({ path, heading }) => {
-    renderWithProviders(<AppRoutes />, { initialRoute: path });
+    renderRoute(path);
 
     expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
   });

@@ -45,6 +45,7 @@ export default defineConfig([
       ],
       'no-console': 'error',
       'no-param-reassign': 'error',
+      'react-hooks/incompatible-library': 'off',
     },
   },
 ]);

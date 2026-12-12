@@ -5,7 +5,6 @@ type ErrorResponse = {
 };
 
 const toApiError = async (response: Response) => {
-  // A proxy can answer with a non-JSON body when the backend is down.
   const body: ErrorResponse = await response.json().catch(() => ({}));
 
   return new ApiError({
