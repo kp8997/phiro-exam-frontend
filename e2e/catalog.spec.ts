@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PRODUCT_COUNT = '4,557 products';
+const PRODUCT_COUNT = '10,000 products';
 
 test('shows at least 10 products on a desktop screen', async ({
   page,
@@ -38,7 +38,6 @@ test('finds a product, opens it and comes back to the same search', async ({
 }) => {
   await page.goto('/');
   await page.getByRole('searchbox').fill('8590');
-  await page.getByRole('button', { name: 'Search the whole catalog' }).click();
   await expect(page.getByText('1 product', { exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: /Stella composition 8590/ }).click();
@@ -114,18 +113,18 @@ test('filters by status and project, and keeps both after a reload', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('combobox', { name: 'Status' }).selectOption('All');
-  await expect(page.getByText('10,000 products')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('Approved');
+  await expect(page.getByText('4,557 products')).toBeVisible();
 
   await page
     .getByRole('combobox', { name: 'Project' })
     .selectOption('Nordic Loft');
-  await expect(page.getByText('985 products')).toBeVisible();
+  await expect(page.getByText('407 products')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('985 products')).toBeVisible();
+  await expect(page.getByText('407 products')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Reset filters' }).click();
   await expect(page.getByText(PRODUCT_COUNT)).toBeVisible();
 });
 

@@ -1,6 +1,8 @@
+import { RotateCcw } from 'lucide-react';
+
 import BackToTopButton from '../../../shared/components/BackToTopButton';
-import Button from '../../../shared/components/Button';
 import ErrorMessage from '../../../shared/components/ErrorMessage';
+import IconButton from '../../../shared/components/IconButton';
 import PageHeader from '../../../shared/components/PageHeader';
 import useDebounce from '../../../shared/hooks/useDebounce';
 import type { Asset } from '../../../shared/types/assets';
@@ -40,16 +42,22 @@ const Catalog = () => {
       <PageHeader
         title="Catalog"
         summary={data ? getProductCountText(data.total) : loadingText}
-      >
-        {hasChangedFilters && <Button text="Reset" onClick={resetFilters} />}
-      </PageHeader>
+      />
 
-      <div className="top-0 z-10 mb-1 flex [@media(min-height:30rem)]:sticky flex-col gap-2 bg-background py-3 lg:flex-row lg:justify-between">
-        <SearchInput
-          value={filters.q}
-          isSearching={isSearching}
-          onChange={q => setFilters({ q })}
-        />
+      <div className="top-0 z-10 mb-1 flex flex-col gap-2 bg-background py-3 md:flex-row md:justify-between [@media(min-height:30rem)]:sticky">
+        <div className="flex min-w-0 flex-1 gap-2 md:max-w-80">
+          <SearchInput
+            value={filters.q}
+            isSearching={isSearching}
+            onChange={q => setFilters({ q })}
+          />
+          <IconButton
+            label="Reset filters"
+            icon={RotateCcw}
+            disabled={!hasChangedFilters}
+            onClick={resetFilters}
+          />
+        </div>
         <Filters filters={filters} onChange={setFilters} />
       </div>
 

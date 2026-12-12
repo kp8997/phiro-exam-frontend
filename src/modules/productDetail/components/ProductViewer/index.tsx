@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Armchair, Minus, Plus } from 'lucide-react';
 
 import FadeImage from '../../../../shared/components/FadeImage';
+import IconButton from '../../../../shared/components/IconButton';
 import type { Frame } from '../../types';
 import { MAX_SCALE, MIN_SCALE, NO_FRAMES } from './constants';
 import LoadingStatus from './LoadingStatus';
 import usePreloadFrames from './usePreloadFrames';
 import useViewerGestures from './useViewerGestures';
 import { getNearestIndex } from './utils';
-import ZoomButton from './ZoomButton';
 
 const DEFAULT_FRAME_COUNT = 36;
 const ZOOM_STEP = 1;
@@ -87,13 +87,13 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
           onChange={event => setFrameIndex(Number(event.target.value))}
           className="slider min-w-0 flex-1"
         />
-        <ZoomButton
+        <IconButton
           label="Zoom out"
           icon={Minus}
           disabled={!frame || scale === MIN_SCALE}
           onClick={() => zoomTo(scale - ZOOM_STEP)}
         />
-        <ZoomButton
+        <IconButton
           label="Zoom in"
           icon={Plus}
           disabled={!frame || scale === MAX_SCALE}

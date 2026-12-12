@@ -112,20 +112,20 @@ describe('Catalog', () => {
     expect(await screen.findByText('Stella poster 7')).toBeVisible();
   });
 
-  it('shows only approved products first', async () => {
+  it('shows all products first', async () => {
     mockAssets(
-      { q: '', cursor: '', status: 'approved', project: '', limit: '200' },
+      { q: '', cursor: '', status: '', project: '', limit: '200' },
       { items: createMockAssets(1), next_cursor: null, total: 1 }
     );
     renderRoute('/');
 
     expect(await screen.findByText('Stella poster 0')).toBeVisible();
     expect(screen.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue(
-      'Approved'
+      'All'
     );
     expect(
-      screen.queryByRole('button', { name: 'Reset' })
-    ).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Reset filters' })
+    ).toBeDisabled();
   });
 
   it('keeps the filters in the URL and resets them', async () => {
@@ -142,22 +142,24 @@ describe('Catalog', () => {
       'Nordic Loft'
     );
     await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Per page' }),
+      screen.getByRole('combobox', { name: 'Page' }),
       '20'
     );
 
     expect(router.state.location.search).toBe('?project=Nordic+Loft&limit=20');
     expect(fetchMock).toHaveLastFetched(ASSETS_ENDPOINT, {
-      query: { status: 'approved', project: 'Nordic Loft', limit: '20' },
+      query: { status: '', project: 'Nordic Loft', limit: '20' },
     });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Reset filters' })
+    );
     expect(router.state.location.search).toBe('');
   });
 
   it('ignores filters from the URL that do not exist', async () => {
     mockAssets(
-      { status: 'approved', project: '', limit: '200' },
+      { status: '', project: '', limit: '200' },
       { items: createMockAssets(1), next_cursor: null, total: 1 }
     );
     renderRoute('/?status=sold&project=Mars&limit=500');
@@ -173,13 +175,13 @@ describe('Catalog', () => {
     });
     renderRoute('/');
     const card = await screen.findByRole('link', { name: /Stella poster 0/ });
-    expect(within(card).queryByText('Approved')).not.toBeInTheDocument();
+    expect(within(card).getByText('Approved')).toBeVisible();
 
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Status' }),
-      'All'
+      'Approved'
     );
-    expect(await within(card).findByText('Approved')).toBeVisible();
+    expect(within(card).queryByText('Approved')).not.toBeInTheDocument();
   });
 
   it('searches the whole catalog, then resets a search without results', async () => {
@@ -192,12 +194,12 @@ describe('Catalog', () => {
       { q: '', cursor: '' },
       { items: createMockAssets(1), next_cursor: null, total: 1 }
     );
-    const { router } = renderRoute('/?q=chair');
+    const { router } = renderRoute('/?q=chair&status=draft');
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'Search the whole catalog' })
     );
-    expect(router.state.location.search).toBe('?q=chair&status=');
+    expect(router.state.location.search).toBe('?q=chair');
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'Reset search' })

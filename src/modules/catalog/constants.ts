@@ -23,7 +23,7 @@ export const MAX_KEYWORD_LENGTH = 100;
 
 export const DEFAULT_FILTERS: CatalogFilters = {
   q: '',
-  status: 'approved',
+  status: '',
   project: '',
   limit: '200',
 };
@@ -47,7 +47,7 @@ export const FILTER_FIELDS: FilterField[] = [
   },
   {
     name: 'limit',
-    label: 'Per page',
+    label: 'Page',
     options: PAGE_SIZES.map(toOption),
   },
 ];

@@ -11,7 +11,7 @@ const Filters = ({ filters, onChange }: FiltersProps) => (
   <div
     role="group"
     aria-label="Filters"
-    className="grid grid-cols-[6rem_1fr_5.5rem] gap-2 sm:grid-cols-[11rem_16rem_10rem]"
+    className="grid grid-cols-[6rem_1fr_4.5rem] gap-2 md:grid-cols-[9.75rem_13.5rem_7rem]"
   >
     {FILTER_FIELDS.map(({ name, label, options }) => (
       <FilterSelect

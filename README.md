@@ -145,4 +145,4 @@ React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-ge
 
 ## AI disclosure
 
-This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, simple layout of pages, enhance some UI, the tests and this README.
+This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, layout of pages, enhance some UIs animation, the tests and this README of instruction part.

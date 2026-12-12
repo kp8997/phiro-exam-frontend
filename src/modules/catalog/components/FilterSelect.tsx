@@ -18,15 +18,15 @@ const FilterSelect = ({
   onChange,
 }: FilterSelectProps) => (
   <label
-    className={`relative flex h-13 min-w-0 items-center rounded-md border transition-colors hover:border-accent sm:h-11 ${isChanged ? 'border-accent bg-accent-light' : 'border-border-strong bg-surface'}`}
+    className={`relative flex h-12 min-w-0 items-center rounded-md border transition-colors hover:border-accent md:h-9 md:text-sm ${isChanged ? 'border-accent bg-accent-light' : 'border-border-strong bg-surface'}`}
   >
-    <span className="pointer-events-none absolute top-1.5 left-3 text-xs whitespace-nowrap text-text-subdued sm:static sm:pl-3 sm:text-base">
+    <span className="pointer-events-none absolute top-1 left-3 text-xs text-text-subdued md:static md:pl-3 md:text-sm">
       {label}
     </span>
     <select
       value={value}
       onChange={event => onChange(event.target.value)}
-      className="dropdown h-full w-full min-w-0 truncate rounded-md pt-5 pr-2 pl-3 font-medium sm:pt-0 sm:pr-8 sm:pl-2"
+      className="dropdown h-full w-full min-w-0 truncate rounded-md pt-4 pr-2 pl-3 font-medium md:pt-0 md:pr-7 md:pl-1.5"
     >
       {options.map(option => (
         <option key={option.value} value={option.value}>
@@ -36,7 +36,7 @@ const FilterSelect = ({
     </select>
     <ChevronDown
       aria-hidden="true"
-      className="pointer-events-none absolute top-1.5 right-1.5 size-4 text-text-subdued sm:top-3 sm:right-2 sm:size-5"
+      className="pointer-events-none absolute top-1 right-2 size-4 text-text-subdued md:top-2.5"
     />
   </label>
 );
