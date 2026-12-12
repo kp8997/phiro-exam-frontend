@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Armchair, Minus, Plus } from 'lucide-react';
+import { Armchair, Minus, Plus, Rotate3d } from 'lucide-react';
 
 import FadeImage from '../../../../shared/components/FadeImage';
 import IconButton from '../../../../shared/components/IconButton';
 import type { Frame } from '../../types';
 import { MAX_SCALE, MIN_SCALE, NO_FRAMES } from './constants';
-import LoadingStatus from './LoadingStatus';
+import ProgressRing from './ProgressRing';
 import usePreloadFrames from './usePreloadFrames';
 import useViewerGestures from './useViewerGestures';
 import { getNearestIndex } from './utils';
+import ViewerMessage from './ViewerMessage';
 
 const DEFAULT_FRAME_COUNT = 36;
 const ZOOM_STEP = 1;
@@ -25,7 +26,8 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
   const {
     viewerRef,
     frameIndex,
-    setFrameIndex,
+    rotateTo,
+    hasRotated,
     scale,
     zoomTo,
     position,
@@ -36,6 +38,8 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
     getNearestIndex(frameIndex, loadedIndexes, frames.length)
   );
   const frameCount = frames.length || DEFAULT_FRAME_COUNT;
+  const angle = frames.at(frameIndex)?.angle ?? 0;
+  const isLoading = settledCount < frameCount;
   const settleFirstFrame = () => setIsFirstFrameSettled(true);
 
   return (
@@ -72,21 +76,34 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
             }}
           />
         )}
-        <LoadingStatus loadedCount={settledCount} frameCount={frameCount} />
+        <ViewerMessage isVisible={isLoading}>
+          <ProgressRing value={settledCount} max={frameCount} />
+          Preparing the 360° view
+        </ViewerMessage>
+        <ViewerMessage isVisible={!isLoading && !hasRotated && !isZoomed}>
+          <Rotate3d aria-hidden="true" className="size-5 text-accent" />
+          Drag to see every side
+        </ViewerMessage>
       </div>
 
       <div className="mt-3 flex items-center gap-3">
         <input
           type="range"
           aria-label="Rotate product"
-          aria-valuetext={`${frames.at(frameIndex)?.angle ?? 0}°`}
+          aria-valuetext={`${angle}°`}
           min={0}
           max={frameCount - 1}
           value={frameIndex}
           disabled={!frame}
-          onChange={event => setFrameIndex(Number(event.target.value))}
+          onChange={event => rotateTo(Number(event.target.value))}
           className="slider min-w-0 flex-1"
         />
+        <span
+          aria-hidden="true"
+          className="w-10 text-right text-sm text-text-subdued tabular-nums"
+        >
+          {angle}°
+        </span>
         <IconButton
           label="Zoom out"
           icon={Minus}

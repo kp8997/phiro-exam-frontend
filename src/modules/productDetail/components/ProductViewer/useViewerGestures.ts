@@ -7,10 +7,16 @@ import { clamp, getRotatedIndex, keepInsideViewer } from './utils';
 const useViewerGestures = (frameCount: number) => {
   const viewerRef = useRef<HTMLDivElement>(null);
   const [frameIndex, setFrameIndex] = useState(0);
+  const [hasRotated, setHasRotated] = useState(false);
   const [scale, setScale] = useState(MIN_SCALE);
   const [position, setPosition] = useState(CENTER);
 
   const isZoomed = scale > MIN_SCALE;
+
+  const rotateTo = (newIndex: number) => {
+    setFrameIndex(newIndex);
+    setHasRotated(true);
+  };
 
   const zoomTo = (newScale: number) => {
     const allowedScale = clamp(newScale, MIN_SCALE, MAX_SCALE);
@@ -47,7 +53,7 @@ const useViewerGestures = (frameCount: number) => {
         } else if (isZoomed) {
           moveBy(deltaX, deltaY);
         } else {
-          setFrameIndex(getRotatedIndex(startIndex, dragDistance, frameCount));
+          rotateTo(getRotatedIndex(startIndex, dragDistance, frameCount));
         }
 
         return startIndex;
@@ -68,7 +74,8 @@ const useViewerGestures = (frameCount: number) => {
   return {
     viewerRef,
     frameIndex,
-    setFrameIndex,
+    rotateTo,
+    hasRotated,
     scale,
     zoomTo,
     position,

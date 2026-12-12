@@ -43,7 +43,7 @@ test('finds a product, opens it and comes back to the same search', async ({
   await page.getByRole('link', { name: /Stella composition 8590/ }).click();
   await expect(page).toHaveURL('/products/ast_08590');
 
-  await page.goBack();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('searchbox')).toHaveValue('8590');
 });
 
@@ -76,16 +76,18 @@ test('goes back to the top of a long list', async ({ page }) => {
 });
 
 test('calls the API once when the page opens', async ({ page }) => {
-  const requests: string[] = [];
-  page.on('request', request => {
-    if (request.url().includes('/api/assets?')) requests.push(request.url());
+  let requestCount = 0;
+  await page.route('**/api/assets?*', route => {
+    requestCount += 1;
+
+    return route.fulfill({ json: { items: [], next_cursor: null, total: 0 } });
   });
 
   await page.goto('/');
-  await expect(page.getByText(PRODUCT_COUNT)).toBeVisible();
+  await expect(page.getByText('0 products')).toBeVisible();
   await page.waitForTimeout(500);
 
-  expect(requests).toHaveLength(1);
+  expect(requestCount).toBe(1);
 });
 
 test('waits calmly for the rate limit, then continues', async ({ page }) => {

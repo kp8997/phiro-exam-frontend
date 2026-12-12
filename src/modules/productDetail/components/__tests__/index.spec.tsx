@@ -53,7 +53,10 @@ describe('ProductDetail', () => {
       expect(
         await screen.findByRole('heading', { name: 'Stella poster 1234' })
       ).toBeVisible();
-      expect(screen.getByText('Nordic Loft')).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Nordic Loft' })).toHaveAttribute(
+        'href',
+        '/?project=Nordic+Loft'
+      );
     });
 
     it('rotates the product with the slider', async () => {
@@ -64,6 +67,8 @@ describe('ProductDetail', () => {
         expect(screen.getByText('Preparing the 360° view')).not.toBeVisible()
       );
 
+      expect(screen.getByText('Drag to see every side')).toBeVisible();
+
       fireEvent.change(screen.getByRole('slider', { name: 'Rotate product' }), {
         target: { value: '9' },
       });
@@ -72,6 +77,7 @@ describe('ProductDetail', () => {
         'src',
         '/img/frames/ast_1234/9.png'
       );
+      expect(screen.getByText('Drag to see every side')).not.toBeVisible();
     });
 
     it('zooms between the minimum and maximum scale', async () => {
@@ -179,5 +185,18 @@ describe('ProductDetail', () => {
       screen.getByRole('heading', { name: 'Stella poster 1234' })
     ).toBeVisible();
     expect(fetchMock).not.toHaveFetched('path:/api/assets');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(router.state.location.search).toBe('?q=1234');
+  });
+
+  it('goes back to the catalog when the product was opened directly', async () => {
+    fetchMock.get(FRAMES_ENDPOINT, { product_id: 'ast_1234', frames });
+    renderRoute(PRODUCT_ROUTE);
+
+    expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/'
+    );
   });
 });

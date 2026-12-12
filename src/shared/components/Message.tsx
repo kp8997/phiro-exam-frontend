@@ -4,16 +4,23 @@ import type { LucideIcon } from 'lucide-react';
 type MessageProps = {
   icon: LucideIcon;
   title: string;
+  titleTag?: 'h1' | 'h2';
   text: string;
   children?: ReactNode;
 };
 
-const Message = ({ icon: Icon, title, text, children }: MessageProps) => (
+const Message = ({
+  icon: Icon,
+  title,
+  titleTag: Title = 'h2',
+  text,
+  children,
+}: MessageProps) => (
   <div className="appear flex flex-col items-center px-4 py-12 text-center">
     <span className="flex size-16 items-center justify-center rounded-full bg-accent-light text-accent">
       <Icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
     </span>
-    <h2 className="mt-5 text-2xl font-medium">{title}</h2>
+    <Title className="mt-5 text-2xl font-medium">{title}</Title>
     <p className="mt-1 mb-6 max-w-md text-text-subdued">{text}</p>
     {children}
   </div>

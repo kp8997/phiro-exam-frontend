@@ -16,13 +16,18 @@ describe('appRoutes', () => {
   });
 
   it.each([
-    { path: '/', heading: 'Catalog' },
-    { path: '/products/ast_00042', heading: 'ast_00042' },
-    { path: '/jobs', heading: 'Orders' },
-    { path: '/unknown', heading: 'We couldn’t find this page' },
-  ])('renders $heading at $path', async ({ path, heading }) => {
+    { path: '/', heading: 'Catalog', title: 'Catalog' },
+    { path: '/products/ast_00042', heading: 'ast_00042', title: 'ast_00042' },
+    { path: '/jobs', heading: 'Orders', title: 'Orders' },
+    {
+      path: '/unknown',
+      heading: 'We couldn’t find this page',
+      title: 'Page not found',
+    },
+  ])('renders $heading at $path', async ({ path, heading, title }) => {
     renderRoute(path);
 
     expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
+    expect(document.title).toBe(`${title} | Phiro`);
   });
 });

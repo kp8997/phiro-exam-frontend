@@ -143,6 +143,8 @@ Tests live in a `__tests__` folder next to the code and end in `.spec.ts(x)`.
 
 React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Lucide icons, the Newsreader font (self-hosted, OFL licence), Vitest, React Testing Library, Playwright and nginx (Docker).
 
-## AI disclosure
+## Myself & AI disclosure
 
-This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, layout of pages, enhance some UIs animation, the tests and this README of instruction part.
+The page structure and flow as well as overall details of those pages are my design and implementation. 
+
+This project is built initially with the help of Claude Code (Anthropic), which generated the project scaffold, and page UIs with some animations, and this README of instruction part.
