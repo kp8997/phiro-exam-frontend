@@ -1,1 +1,126 @@
-Project for test assignment of Phiro
+# Phiro Frontend
+
+Frontend for the Phiro take-home test: a product catalog, a product detail page and a job status page.
+
+> Status: project scaffold. The pages are placeholders, except for the product count on the catalog page, which comes from the backend.
+
+## Note
+
+### Project Scaffold
+
+The folder structure and coding conventions follow the style I use in my work at Employment Hero.
+
+###
+
+## Requirements
+
+- Docker with Docker Compose. With Docker Desktop, make sure it is running first.
+- Node.js 22.22.2+, 24.15+ or 26+, for development and tests. Not needed to run the frontend with Docker.
+
+## Run it locally
+
+### 1. Start the backend
+
+The backend is a separate repository. It uses SHA-256, so it cannot be a submodule of this one.
+
+```bash
+git clone https://github.com/Phiro-An/phiro-mock-backend.git
+cd phiro-mock-backend
+```
+
+Download the image library from [Google Drive](https://drive.google.com/drive/u/0/folders/1-ndtBh9LZIKL2LDPncBwklS6FVm91qzO) and extract it so that `./assets/manifest.json` exists. Do this **before** the next command, otherwise the container stops at startup.
+
+```bash
+docker compose up --build -d
+```
+
+http://localhost:8000/health should return `{"status":"ok","assets_loaded":10000}`.
+
+### 2. Start the frontend
+
+Choose one of the two options, and run the commands in the folder of this repository.
+
+#### Option A: Docker
+
+```bash
+docker compose up --build -d
+```
+
+Open http://localhost:3000. nginx serves the production build and proxies `/api` and `/img` to the backend on port 8000 of your machine.
+
+To use other ports, set `WEB_PORT` for the frontend and `API_URL` for the backend:
+
+```bash
+WEB_PORT=3001 API_URL=http://host.docker.internal:8001 docker compose up --build -d
+```
+
+If the page does not load, check `docker compose ps` and `docker compose logs`.
+
+#### Option B: Node.js, for development
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The dev server proxies `/api` and `/img` to `http://localhost:8000`. For a backend on another port, use `API_URL=http://localhost:8001 npm run dev`.
+
+### 3. Stop
+
+- Frontend with Docker: run `docker compose down` in the folder of this repository.
+- Frontend with Node.js: press `Ctrl+C`.
+- Backend: run `docker compose down` in the `phiro-mock-backend` folder.
+
+## Checks and tests
+
+These need Node.js. Run `npm install` first.
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test              # unit and component tests, no backend needed
+```
+
+The end-to-end tests run in Chromium against the real backend, so start it first:
+
+```bash
+npx playwright install chromium   # first time only
+npm run test:e2e
+```
+
+## Production build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Project structure
+
+```
+src/
+├── App/            # Providers
+├── routes/         # Route definitions, one lazy chunk per module
+├── modules/        # One folder per feature
+│   ├── catalog/
+│   │   ├── apiCalls/     # One hook per endpoint
+│   │   ├── components/   # index.tsx is the page
+│   │   ├── types.ts
+│   │   └── index.ts      # Module entry point
+│   ├── productDetail/
+│   └── jobs/
+├── shared/         # API client and layout
+└── testHelpers/
+e2e/                # Playwright tests
+```
+
+Tests live in a `__tests__` folder next to the code and end in `.spec.ts(x)`.
+
+## Stack
+
+React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, Tailwind CSS, Vitest, React Testing Library, Playwright and nginx (Docker).
+
+## AI disclosure
+
+This project is built with the help of Claude Code (Anthropic), which generated the scaffold, tests and this README.

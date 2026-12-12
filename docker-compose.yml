@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports:
+      - '${WEB_PORT:-3000}:80'
+    environment:
+      API_URL: ${API_URL:-http://host.docker.internal:8000}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway' # needed on Linux

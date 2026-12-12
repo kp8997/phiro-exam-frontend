@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+*.local
+.env
+.DS_Store
+
+# The backend is a separate repository, see README.md
+phiro-mock-backend
