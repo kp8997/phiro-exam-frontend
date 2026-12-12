@@ -5,7 +5,15 @@ import { CENTER, MAX_SCALE, MIN_SCALE } from './constants';
 import useAutoRotate from './useAutoRotate';
 import { clamp, getRotatedIndex, keepInsideViewer } from './utils';
 
-const useViewerGestures = (frameCount: number) => {
+type UseViewerGesturesParams = {
+  frameCount: number;
+  canRotate: boolean;
+};
+
+const useViewerGestures = ({
+  frameCount,
+  canRotate,
+}: UseViewerGesturesParams) => {
   const viewerRef = useRef<HTMLDivElement>(null);
   const [frameIndex, setFrameIndex] = useState(0);
   const [hasRotated, setHasRotated] = useState(false);
@@ -59,7 +67,7 @@ const useViewerGestures = (frameCount: number) => {
           cancel();
         } else if (isZoomed) {
           moveBy(deltaX, deltaY);
-        } else {
+        } else if (canRotate) {
           rotateTo(getRotatedIndex(startIndex, dragDistance, frameCount));
         }
 

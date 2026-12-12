@@ -6,6 +6,11 @@ In the app, a "job" from the brief is called an "order", because that is the wor
 
 ## Project note for Phiro
 
+### Overview
+
+- I design this application toward the perspective of a user who buys furniture online. Focus on UX/UI and bring the smooth, straightforward, simple-to-use feeling while keep consistency across page and behavior. 
+- Handle edge cases, error states, loading states, empty states properly, slow connection, multiple devices, screen sizes and show clear message for user to understand.
+
 ### Project Scaffold
 
 The folder structure and coding conventions follow the style I use in my work at Employment Hero.
@@ -15,17 +20,20 @@ The folder structure and coding conventions follow the style I use in my work at
 - Inspired from my previous work at Employment Hero too, the naming and the file type like apiCalls, hooks, utils, component.
 - I use `index.tsx` as the entry point for each module.
 - All components should be lazy-loaded.
+- External libraries: Use `useQuery` hook from TanStack Query for data fetching and caching. Use `useInfinite` hook from TanStack Query for pagination.
 
 ### Design stuff
 
 - At first, I keep really simple design for those pages compare to my portfolio website, no fancy style, animation, transition effects for this take-home project.
 - Focus on feature and UX rather than design.
 - When most of feature are accomplished, I'll gradually enhance the design as well as animation
-- Consult color palette on Pinterest for interior design style
+- Color palette: I consult color palette on Pinterest for interior design style
 
 ### 3D feature
 
 - Use AI to assist
+- On a slow connection, the four main sides load first, one by one, so the customer can rotate the product as soon as possible. The other angles follow.
+- Known limit: the backend serves each angle as a 1920px PNG of about 945 kB, so the 36 angles are about 33 MB. Smaller images from the backend would help the most. In a quick test, one angle as a 640px JPEG was 27 kB. The full size would then only be needed for zooming.
 
 ### Manual test plan
 

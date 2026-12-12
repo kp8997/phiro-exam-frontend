@@ -159,3 +159,16 @@ test('opens another product of the same project', async ({ page }) => {
   await expect(page.getByText('Linden Park').first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('explains a slow connection and waits before it lets the user rotate', async ({
+  page,
+}) => {
+  await page.route(/frames\/ast_08590\/(?!0\.png)/, () => {});
+  await page.reload();
+
+  await expect(page.getByText(/^Slow connection/)).toBeVisible();
+  await expect(page.getByRole('slider')).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Order', exact: true })
+  ).toBeEnabled();
+});

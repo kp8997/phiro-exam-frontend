@@ -3,26 +3,32 @@ import { Armchair, Minus, Pause, Play, Plus, Rotate3d } from 'lucide-react';
 
 import FadeImage from '../../../../shared/components/FadeImage';
 import IconButton from '../../../../shared/components/IconButton';
+import useHasWaited from '../../../../shared/hooks/useHasWaited';
+import useIsOnline from '../../../../shared/hooks/useIsOnline';
 import type { Frame } from '../../types';
 import { MAX_SCALE, MIN_SCALE, NO_FRAMES } from './constants';
 import ProgressRing from './ProgressRing';
 import usePreloadFrames from './usePreloadFrames';
 import useViewerGestures from './useViewerGestures';
-import { getNearestIndex, getZoomText } from './utils';
+import { getInstruction, getNearestIndex, getZoomText } from './utils';
 import ViewerMessage from './ViewerMessage';
 
 const DEFAULT_FRAME_COUNT = 36;
 const ZOOM_STEP = 1;
+const SLOW_LOADING_MS = 10_000;
 
 type ProductViewerProps = {
   frames?: Frame[];
 };
 
 const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
+  const isOnline = useIsOnline();
+  const hasWaited = useHasWaited(SLOW_LOADING_MS);
   const [isFirstFrameSettled, setIsFirstFrameSettled] = useState(false);
   const { loadedIndexes, settledCount } = usePreloadFrames(
     isFirstFrameSettled ? frames : NO_FRAMES
   );
+  const canRotate = loadedIndexes.length > 1;
   const {
     viewerRef,
     frameIndex,
@@ -34,16 +40,17 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
     zoomTo,
     position,
     isZoomed,
-  } = useViewerGestures(frames.length);
+  } = useViewerGestures({ frameCount: frames.length, canRotate });
 
   const frame = frames.at(
     getNearestIndex(frameIndex, loadedIndexes, frames.length)
   );
   const frameCount = frames.length || DEFAULT_FRAME_COUNT;
-  const angle = frames.at(frameIndex)?.angle ?? 0;
+  const angle = frame?.angle ?? 0;
   const isLoading = settledCount < frameCount;
+  const isSlow = isOnline && isLoading && !canRotate && hasWaited;
   const isHintVisible =
-    !isLoading && !hasRotated && !isAutoRotating && !isZoomed;
+    !isLoading && canRotate && !hasRotated && !isAutoRotating && !isZoomed;
   const settleFirstFrame = () => setIsFirstFrameSettled(true);
 
   return (
@@ -52,7 +59,7 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
         <div
           ref={viewerRef}
           data-testid="product-viewer"
-          className={`relative aspect-square cursor-grab overflow-hidden rounded-md border border-border bg-surface select-none active:cursor-grabbing ${isZoomed ? 'touch-none' : 'touch-pan-y'}`}
+          className={`relative aspect-square overflow-hidden rounded-md border border-border bg-surface select-none ${canRotate || isZoomed ? 'cursor-grab active:cursor-grabbing' : ''} ${isZoomed ? 'touch-none' : 'touch-pan-y'}`}
         >
           <div
             hidden={isFirstFrameSettled}
@@ -84,6 +91,9 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
           <ViewerMessage isVisible={isLoading}>
             <ProgressRing value={settledCount} max={frameCount} />
             Preparing the 360° view
+            <span aria-hidden="true" className="tabular-nums">
+              {settledCount} of {frameCount}
+            </span>
           </ViewerMessage>
           <ViewerMessage isVisible={isHintVisible}>
             <Rotate3d aria-hidden="true" className="size-5 text-accent" />
@@ -94,7 +104,7 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
           <IconButton
             label={isAutoRotating ? 'Stop rotating' : 'Rotate automatically'}
             icon={isAutoRotating ? Pause : Play}
-            disabled={isLoading}
+            disabled={isLoading || !canRotate}
             onClick={toggleAutoRotate}
           />
         </div>
@@ -115,7 +125,7 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
           min={0}
           max={frameCount - 1}
           value={frameIndex}
-          disabled={!frame}
+          disabled={!canRotate}
           onChange={event => rotateTo(Number(event.target.value))}
           className="slider min-w-0 flex-1"
         />
@@ -138,9 +148,7 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
         </div>
       </div>
       <p className="mt-1 text-sm text-text-subdued">
-        {isZoomed
-          ? 'Drag to move the image. Use the slider to rotate.'
-          : 'Drag to rotate. Pinch or use the buttons to zoom.'}
+        {getInstruction({ isZoomed, canRotate, isSlow })}
       </p>
     </section>
   );

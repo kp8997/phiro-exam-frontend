@@ -1,4 +1,5 @@
 import {
+  getInstruction,
   getNearestIndex,
   getRotatedIndex,
   getZoomText,
@@ -58,6 +59,17 @@ describe('getNearestIndex', () => {
 
   it('returns the first frame when nothing is loaded', () => {
     expect(getNearestIndex(5, [], 36)).toBe(0);
+  });
+});
+
+describe('getInstruction', () => {
+  it.each([
+    { isZoomed: false, canRotate: true, isSlow: false, expected: /^Drag to r/ },
+    { isZoomed: true, canRotate: true, isSlow: false, expected: /^Drag to m/ },
+    { isZoomed: true, canRotate: false, isSlow: false, expected: /^Pinch/ },
+    { isZoomed: false, canRotate: false, isSlow: true, expected: /^Slow/ },
+  ])('matches $expected', ({ expected, ...state }) => {
+    expect(getInstruction(state)).toMatch(expected);
   });
 });
 

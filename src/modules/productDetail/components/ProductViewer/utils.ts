@@ -50,4 +50,22 @@ export const getNearestIndex = (
     loadedIndexes[0] ?? 0
   );
 
+type ViewerState = {
+  isZoomed: boolean;
+  canRotate: boolean;
+  isSlow: boolean;
+};
+
+export const getInstruction = ({
+  isZoomed,
+  canRotate,
+  isSlow,
+}: ViewerState) => {
+  if (isSlow) return 'Slow connection. You can order while this loads.';
+  if (!canRotate) return 'Pinch or use the buttons to zoom.';
+  if (isZoomed) return 'Drag to move the image. Use the slider to rotate.';
+
+  return 'Drag to rotate. Pinch or use the buttons to zoom.';
+};
+
 export const getZoomText = (scale: number) => `${Number(scale.toFixed(1))}×`;

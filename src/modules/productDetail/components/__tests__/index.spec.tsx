@@ -31,6 +31,24 @@ class LoadedImage extends EventTarget {
   removeAttribute() {}
 }
 
+const requestedImages: ManualImage[] = [];
+
+class ManualImage extends EventTarget {
+  url = '';
+
+  set src(url: string) {
+    this.url = url;
+    requestedImages.push(this);
+  }
+
+  removeAttribute() {}
+}
+
+const loadNextImage = () =>
+  act(async () => {
+    requestedImages.at(-1)!.dispatchEvent(new Event('load'));
+  });
+
 describe('ProductDetail', () => {
   beforeEach(() => {
     fetchMock
@@ -89,6 +107,34 @@ describe('ProductDetail', () => {
         '/img/frames/ast_1234/9.png'
       );
       expect(screen.getByText('Drag to see every side')).not.toBeVisible();
+    });
+
+    it('loads the four sides one by one and rotates from the second', async () => {
+      requestedImages.length = 0;
+      vi.stubGlobal('Image', ManualImage);
+      renderRoute(PRODUCT_ROUTE);
+      fireEvent.load(await screen.findByAltText('Product at 0°'));
+      const slider = screen.getByRole('slider', { name: 'Rotate product' });
+
+      await loadNextImage();
+      expect(slider).toBeDisabled();
+      expect(screen.getByText('1 of 36')).toBeVisible();
+      expect(requestedImages.map(({ url }) => url)).toEqual([
+        '/img/frames/ast_1234/0.png',
+        '/img/frames/ast_1234/9.png',
+      ]);
+
+      await loadNextImage();
+      expect(slider).toBeEnabled();
+
+      fireEvent.change(slider, { target: { value: '14' } });
+      expect(screen.getByAltText('Product at 90°')).toBeVisible();
+      expect(slider).toHaveAttribute('aria-valuetext', '90°');
+
+      await loadNextImage();
+      expect(requestedImages).toHaveLength(4);
+      await loadNextImage();
+      expect(requestedImages).toHaveLength(36);
     });
 
     it('rotates automatically until the user takes over', async () => {
