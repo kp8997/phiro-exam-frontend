@@ -2,8 +2,6 @@
 
 Frontend for the Phiro take-home test: a product catalog, a product detail page and a job status page.
 
-> Status: the catalog and product detail pages are done. The job page is a placeholder.
-
 ## Project note for Phiro
 
 ### Project Scaffold
@@ -105,6 +103,8 @@ The end-to-end tests run in Chromium against the real backend, so start it first
 npx playwright install chromium   # first time only
 npm run test:e2e
 ```
+
+The backend allows 120 requests per minute. If a test run reaches that limit, the app waits and continues, so the run can pause for up to a minute.
 
 ## Production build
 

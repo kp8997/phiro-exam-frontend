@@ -5,10 +5,11 @@ import Button from '../../../shared/components/Button';
 import useCreateJob from '../apiCalls/useCreateJob';
 
 type StartJobProps = {
-  label: string;
+  productId: string;
+  productName: string;
 };
 
-const StartJob = ({ label }: StartJobProps) => {
+const StartJob = ({ productId, productName }: StartJobProps) => {
   const { mutate: createJob, data, error, isPending } = useCreateJob();
 
   return (
@@ -17,7 +18,7 @@ const StartJob = ({ label }: StartJobProps) => {
         text={isPending ? 'Sending request…' : 'Start job'}
         intent="primary"
         disabled={isPending}
-        onClick={() => createJob(label)}
+        onClick={() => createJob({ productId, productName })}
       />
       {data && (
         <p role="status">

@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createMockAssets } from '../../../../shared/__mockData__/assets';
+import { getSavedJobs } from '../../../../shared/utils/jobStorage';
 import renderRoute from '../../../../testHelpers/renderRoute';
 
 const PRODUCT_ROUTE = '/products/ast_1234';
@@ -29,6 +30,7 @@ describe('ProductDetail', () => {
 
   afterEach(() => {
     fetchMock.mockRestore();
+    localStorage.clear();
   });
 
   describe('when the product exists', () => {
@@ -92,6 +94,9 @@ describe('ProductDetail', () => {
       expect(fetchMock).toHavePosted('path:/api/jobs', {
         body: { label: 'Stella poster 1234' },
       });
+      expect(getSavedJobs()).toMatchObject([
+        { job_id: 'job_42', productId: 'ast_1234', status: 'queued' },
+      ]);
     });
 
     it('lets the user try again when the job does not start', async () => {

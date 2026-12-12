@@ -10,6 +10,13 @@
   --color-text-subdued: #57534e;
   --color-accent: #1f5f4a;
   --color-accent-hover: #174a39;
+  --color-accent-light: #e0efe8;
+  --color-info: #1d4f80;
+  --color-info-light: #e1ecf7;
+  --color-warning: #7a4a06;
+  --color-warning-light: #f9ecd2;
+  --color-danger: #a3231d;
+  --color-danger-light: #fbe6e4;
 }
 
 @layer base {

@@ -1,0 +1,40 @@
+import type { Job } from '../../types/jobs';
+import { getSavedJobs, saveJob } from '../jobStorage';
+
+const createJob = (jobId: string): Job => ({
+  job_id: jobId,
+  productId: 'ast_1',
+  productName: 'Stella poster 1',
+  status: 'queued',
+  progress: 0,
+  created_at: '2026-03-14T08:21:00Z',
+  error: null,
+});
+
+describe('jobStorage', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('returns an empty list when nothing is saved', () => {
+    expect(getSavedJobs()).toEqual([]);
+  });
+
+  it('adds the newest job first', () => {
+    saveJob(createJob('job_1'));
+    saveJob(createJob('job_2'));
+
+    expect(getSavedJobs()).toEqual([createJob('job_2'), createJob('job_1')]);
+  });
+
+  it('updates a saved job in place', () => {
+    saveJob(createJob('job_1'));
+    saveJob(createJob('job_2'));
+    saveJob({ ...createJob('job_1'), progress: 40 });
+
+    expect(getSavedJobs()).toEqual([
+      createJob('job_2'),
+      { ...createJob('job_1'), progress: 40 },
+    ]);
+  });
+});

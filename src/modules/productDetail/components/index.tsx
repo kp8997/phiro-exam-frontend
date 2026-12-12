@@ -44,7 +44,11 @@ const ProductDetail = () => {
           {!isProductPending && productName}
         </h1>
         {product && <ProductInfo product={product} />}
-        <StartJob key={productId} label={productName} />
+        <StartJob
+          key={productId}
+          productId={productId}
+          productName={productName}
+        />
       </div>
     </div>
   );
