@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import { PAGE_TITLE_ID } from '../constants/pageTitle';
+
 type MessageProps = {
   icon: LucideIcon;
   title: string;
@@ -20,7 +22,12 @@ const Message = ({
     <span className="flex size-16 items-center justify-center rounded-full bg-accent-light text-accent">
       <Icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
     </span>
-    <Title className="mt-5 text-2xl font-medium">{title}</Title>
+    <Title
+      id={Title === 'h1' ? PAGE_TITLE_ID : undefined}
+      className="mt-5 text-2xl font-medium"
+    >
+      {title}
+    </Title>
     <p className="mt-1 mb-6 max-w-md text-text-subdued">{text}</p>
     {children}
   </div>

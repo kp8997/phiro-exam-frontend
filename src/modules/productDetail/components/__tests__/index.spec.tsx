@@ -144,7 +144,9 @@ describe('ProductDetail', () => {
       const playButton = screen.getByRole('button', {
         name: 'Rotate automatically',
       });
-      await waitFor(() => expect(playButton).toBeEnabled());
+      await waitFor(() =>
+        expect(playButton).toHaveAttribute('aria-disabled', 'false')
+      );
 
       await userEvent.click(playButton);
       expect(await screen.findByAltText('Product at 20°')).toBeVisible();
@@ -180,16 +182,17 @@ describe('ProductDetail', () => {
       renderRoute(PRODUCT_ROUTE);
       const zoomIn = await screen.findByRole('button', { name: 'Zoom in' });
       const zoomOut = screen.getByRole('button', { name: 'Zoom out' });
-      expect(zoomOut).toBeDisabled();
+      expect(zoomOut).toHaveAttribute('aria-disabled', 'true');
 
       await userEvent.click(zoomIn);
       await userEvent.click(zoomIn);
       await userEvent.click(zoomIn);
 
-      expect(zoomIn).toBeDisabled();
+      expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
+      expect(zoomIn).toHaveFocus();
       expect(screen.getByText('4×')).toBeVisible();
       expect(screen.getByText('0°')).toBeVisible();
-      expect(zoomOut).toBeEnabled();
+      expect(zoomOut).toHaveAttribute('aria-disabled', 'false');
     });
 
     it('disables the button until the backend accepts the job', async () => {

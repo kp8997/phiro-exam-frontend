@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import Skeleton from '../../../shared/components/Skeleton';
 import { ASSET_STATUSES } from '../../../shared/constants/assetStatuses';
+import { PAGE_TITLE_ID } from '../../../shared/constants/pageTitle';
 import type { Asset } from '../../../shared/types/assets';
 import { getProjectLink } from '../utils';
 
@@ -33,7 +34,7 @@ const ProductInfo = ({
   isLoading,
 }: ProductInfoProps) => (
   <div className="flex flex-col gap-6">
-    <h1 className="text-3xl font-medium">
+    <h1 id={PAGE_TITLE_ID} className="text-3xl font-medium">
       {isLoading ? <Skeleton className="h-9 w-4/5" /> : productName}
     </h1>
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">

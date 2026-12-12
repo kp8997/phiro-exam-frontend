@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link, generatePath } from 'react-router';
 
 import { ROUTES } from '../../../routes/constants';
@@ -15,12 +16,26 @@ type JobItemProps = {
 };
 
 const JobItem = ({ job }: JobItemProps) => {
+  const rowRef = useRef<HTMLLIElement>(null);
   const { mutate: cancelJob, status: cancelStatus } = useCancelJob();
   const { job_id: id, productId, productName, productImageUrl, status } = job;
   const isActive = isActiveJob(job);
 
+  const keepFocus = () => {
+    const row = rowRef.current;
+    const focused = document.activeElement;
+
+    if (focused === document.body || row?.contains(focused)) {
+      row?.focus({ preventScroll: true });
+    }
+  };
+
   return (
-    <li className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 px-3 py-2.5 md:grid-cols-[2.75rem_minmax(17rem,4fr)_7rem_5fr_6rem] md:gap-x-4 lg:gap-x-6 md:px-5">
+    <li
+      ref={rowRef}
+      tabIndex={-1}
+      className="-outline-offset-2 grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 px-3 py-2.5 md:grid-cols-[2.75rem_minmax(17rem,4fr)_7rem_5fr_6rem] md:gap-x-4 lg:gap-x-6 md:px-5"
+    >
       <div className="row-span-2 size-11 overflow-hidden rounded-md bg-placeholder">
         {productImageUrl && (
           <FadeImage
@@ -62,7 +77,7 @@ const JobItem = ({ job }: JobItemProps) => {
           <Button
             text="Cancel"
             disabled={cancelStatus === 'pending'}
-            onClick={() => cancelJob(id)}
+            onClick={() => cancelJob(id, { onSettled: keepFocus })}
           />
         </div>
       )}

@@ -5,6 +5,8 @@ import { CENTER, MAX_SCALE, MIN_SCALE } from './constants';
 import useAutoRotate from './useAutoRotate';
 import { clamp, getRotatedIndex, keepInsideViewer } from './utils';
 
+const KEYBOARD_MOVE_PX = 40;
+
 type UseViewerGesturesParams = {
   frameCount: number;
   canRotate: boolean;
@@ -57,6 +59,7 @@ const useViewerGestures = ({
   useGesture(
     {
       onDrag: ({
+        event,
         delta: [deltaX, deltaY],
         movement: [dragDistance],
         memo: startIndex = frameIndex,
@@ -66,7 +69,11 @@ const useViewerGestures = ({
         if (pinching) {
           cancel();
         } else if (isZoomed) {
-          moveBy(deltaX, deltaY);
+          const isKeyboard = event instanceof KeyboardEvent;
+          const direction = isKeyboard ? -1 : 1;
+
+          if (isKeyboard) event.preventDefault();
+          moveBy(deltaX * direction, deltaY * direction);
         } else if (canRotate) {
           rotateTo(getRotatedIndex(startIndex, dragDistance, frameCount));
         }
@@ -79,6 +86,7 @@ const useViewerGestures = ({
       target: viewerRef,
       enabled: frameCount > 0,
       eventOptions: { passive: false },
+      drag: { keyboardDisplacement: KEYBOARD_MOVE_PX },
       pinch: {
         from: () => [scale, 0],
         scaleBounds: { min: MIN_SCALE, max: MAX_SCALE },

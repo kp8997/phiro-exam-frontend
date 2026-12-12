@@ -74,6 +74,7 @@ const Catalog = () => {
         ) : (
           <ProductGrid
             products={data?.products ?? NO_PRODUCTS}
+            total={data?.total ?? 0}
             loadMoreThreshold={Number(filters.limit) / 2}
             isStatusVisible={!filters.status}
             hasMore={!hasFailed && (isPending || hasNextPage)}

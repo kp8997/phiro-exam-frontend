@@ -16,6 +16,11 @@ import ViewerMessage from './ViewerMessage';
 const DEFAULT_FRAME_COUNT = 36;
 const ZOOM_STEP = 1;
 const SLOW_LOADING_MS = 10_000;
+const KEYBOARD_MOVE_PROPS = {
+  role: 'application',
+  tabIndex: 0,
+  'aria-label': 'Zoomed image. Use the arrow keys to move it.',
+};
 
 type ProductViewerProps = {
   frames?: Frame[];
@@ -58,6 +63,7 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
       <div className="relative">
         <div
           ref={viewerRef}
+          {...(isZoomed && KEYBOARD_MOVE_PROPS)}
           data-testid="product-viewer"
           className={`relative aspect-square overflow-hidden rounded-md border border-border bg-surface select-none ${canRotate || isZoomed ? 'cursor-grab active:cursor-grabbing' : ''} ${isZoomed ? 'touch-none' : 'touch-pan-y'}`}
         >

@@ -15,6 +15,7 @@ const keepWindowScroll = () => {};
 
 type ProductGridProps = {
   products: Asset[];
+  total: number;
   loadMoreThreshold: number;
   isStatusVisible: boolean;
   hasMore: boolean;
@@ -24,6 +25,7 @@ type ProductGridProps = {
 
 const ProductGrid = ({
   products,
+  total,
   loadMoreThreshold,
   isStatusVisible,
   hasMore,
@@ -60,6 +62,8 @@ const ProductGrid = ({
           <li
             key={product?.id ?? index}
             aria-hidden={!product}
+            aria-posinset={index + 1}
+            aria-setsize={total}
             className="absolute top-0 p-2"
             style={{
               width: `${100 / columnCount}%`,

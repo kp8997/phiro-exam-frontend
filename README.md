@@ -8,7 +8,7 @@ In the app, a "job" from the brief is called an "order", because that is the wor
 
 ### Overview
 
-- I design this application toward the perspective of a user who buys furniture online. Focus on UX/UI and bring the smooth, straightforward, simple-to-use feeling while keep consistency across page and behavior. 
+- I design this application toward the perspective of a user who buys furniture online. Focus on UX/UI and bring the smooth, straightforward, simple-to-use feeling while keep consistency across page and behavior.
 - Handle edge cases, error states, loading states, empty states properly, slow connection, multiple devices, screen sizes and show clear message for user to understand.
 
 ### Project Scaffold
@@ -28,6 +28,23 @@ The folder structure and coding conventions follow the style I use in my work at
 - Focus on feature and UX rather than design.
 - When most of feature are accomplished, I'll gradually enhance the design as well as animation
 - Color palette: I consult color palette on Pinterest for interior design style
+
+### Keyboard Support
+
+- Based on the Web Content Accessibility Guidelines (WCAG) for keyboard and screen reader support.
+- The focus follows the user: to the new page after navigation, to the search box after clearing it, and to the order after cancelling it.
+- Screen readers announce the position of each product in the full list, for example 5 of 10,000, because only the visible products are in the page.
+
+| Where       | Keys                            | What happens                            |
+| ----------- | ------------------------------- | --------------------------------------- |
+| Every page  | `Tab`, `Shift+Tab`, `Enter`     | Move between the controls and use them  |
+| Every page  | First `Tab`, then `Enter`       | Skip the logo and the menu              |
+| 360° slider | `←` `→`, `Page Up`, `Page Down` | Rotate by one angle, or by several      |
+| 360° slider | `Home`, `End`                   | Go to the first or last angle           |
+| 360° image  | `←` `→` `↑` `↓`                 | Move around the image, after zooming in |
+| Info icon   | `Escape`                        | Close the explanation                   |
+
+In Safari, links need `Option+Tab`, unless "Press Tab to highlight each item on a webpage" is on in the settings.
 
 ### 3D feature
 
@@ -158,8 +175,8 @@ Tests live in a `__tests__` folder next to the code and end in `.spec.ts(x)`.
 
 ## Stack
 
-React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Lucide icons, the Newsreader font (self-hosted, OFL licence), Vitest, React Testing Library, Playwright and nginx (Docker).
+React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Lucide icons, the Newsreader font (self-hosted, OFL license), Vitest, React Testing Library, Playwright and nginx (Docker).
 
 ## Myself & AI disclosure
 
-I directed this project: the stack, code conventions, design direction, UX decisions and testing on real devices. Claude Code (Anthropic) wrote most of the code under my direction, including the pages, the tests and the setup part of this README.
+I completely directed this project: the stack, code conventions, design direction, UX decisions and testing on real devices. Claude Code (Anthropic) wrote most of the code under my direction, including the pages, the tests and the setup part of this README.

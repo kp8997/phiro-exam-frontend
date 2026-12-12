@@ -120,12 +120,14 @@ describe('Catalog', () => {
     renderRoute('/');
 
     expect(await screen.findByText('Stella poster 0')).toBeVisible();
+    expect(screen.getByRole('listitem')).toHaveAttribute('aria-posinset', '1');
+    expect(screen.getByRole('listitem')).toHaveAttribute('aria-setsize', '1');
     expect(screen.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue(
       'All'
     );
     expect(
       screen.getByRole('button', { name: 'Reset filters' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('keeps the filters in the URL and resets them', async () => {

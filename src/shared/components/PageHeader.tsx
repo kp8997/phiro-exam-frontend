@@ -1,3 +1,4 @@
+import { PAGE_TITLE_ID } from '../constants/pageTitle';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 type PageHeaderProps = {
@@ -10,7 +11,9 @@ const PageHeader = ({ title, summary }: PageHeaderProps) => {
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-3">
-      <h1 className="text-3xl font-medium">{title}</h1>
+      <h1 id={PAGE_TITLE_ID} className="text-3xl font-medium">
+        {title}
+      </h1>
       <p role="status" className="text-text-subdued tabular-nums">
         {summary}
       </p>
