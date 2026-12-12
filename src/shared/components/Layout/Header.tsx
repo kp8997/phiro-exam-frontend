@@ -1,10 +1,11 @@
+import { LayoutGrid, Package } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 
 import { ROUTES } from '../../../routes/constants';
 
 const NAV_ITEMS = [
-  { to: ROUTES.CATALOG, text: 'Catalog' },
-  { to: ROUTES.JOBS, text: 'Orders' },
+  { to: ROUTES.CATALOG, text: 'Catalog', icon: LayoutGrid },
+  { to: ROUTES.JOBS, text: 'Orders', icon: Package },
 ];
 
 const Header = () => (
@@ -13,20 +14,37 @@ const Header = () => (
       <Link
         to={ROUTES.CATALOG}
         viewTransition
-        className="font-heading text-2xl font-semibold text-accent"
+        className="flex items-center gap-2.5 font-heading text-2xl font-semibold text-accent"
       >
+        <img src="/favicon.svg" alt="" className="size-8" />
         Phiro
       </Link>
-      <nav aria-label="Main" className="-mr-3 flex gap-2">
-        {NAV_ITEMS.map(({ to, text }) => (
+      <nav
+        aria-label="Main"
+        className="flex rounded-full border border-border bg-background p-0.5"
+      >
+        {NAV_ITEMS.map(({ to, text, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end
             viewTransition
-            className="px-3 py-3 text-text-subdued decoration-accent decoration-2 underline-offset-8 transition-colors hover:text-text aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:underline"
+            className="relative rounded-full text-text-subdued transition-colors hover:text-text aria-[current=page]:text-surface"
           >
-            {text}
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span className="absolute inset-0 rounded-full bg-accent [view-transition-name:nav-pill]" />
+                )}
+                <span
+                  className="relative flex h-11 items-center gap-2 px-4 text-sm font-medium sm:text-base"
+                  style={{ viewTransitionName: `nav-${text}` }}
+                >
+                  <Icon aria-hidden="true" className="hidden size-4 sm:block" />
+                  {text}
+                </span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

@@ -1,4 +1,9 @@
-import { getRotatedIndex, keepInsideViewer } from '../utils';
+import {
+  getNearestIndex,
+  getRotatedIndex,
+  keepInsideViewer,
+  sortFromCoarseToFine,
+} from '../utils';
 
 describe('getRotatedIndex', () => {
   it.each([
@@ -22,5 +27,35 @@ describe('keepInsideViewer', () => {
       x: 0.5,
       y: -0.25,
     });
+  });
+});
+
+describe('sortFromCoarseToFine', () => {
+  it('starts with the four sides, then fills the gaps', () => {
+    const frames = Array.from({ length: 36 }, (_, index) => ({
+      index,
+      angle: index * 10,
+      url: `/${index}.png`,
+      width: 1920,
+      height: 1920,
+    }));
+    const indexes = sortFromCoarseToFine(frames).map(({ index }) => index);
+
+    expect(indexes.slice(0, 6)).toEqual([0, 9, 18, 27, 3, 6]);
+    expect(new Set(indexes).size).toBe(36);
+  });
+});
+
+describe('getNearestIndex', () => {
+  it.each([
+    { name: 'a loaded frame', frameIndex: 9, expected: 9 },
+    { name: 'a frame between two loaded frames', frameIndex: 14, expected: 18 },
+    { name: 'a frame close to a full turn', frameIndex: 34, expected: 0 },
+  ])('returns $expected for $name', ({ frameIndex, expected }) => {
+    expect(getNearestIndex(frameIndex, [0, 9, 18, 27], 36)).toBe(expected);
+  });
+
+  it('returns the first frame when nothing is loaded', () => {
+    expect(getNearestIndex(5, [], 36)).toBe(0);
   });
 });

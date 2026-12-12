@@ -5,8 +5,9 @@ import FadeImage from '../../../../shared/components/FadeImage';
 import type { Frame } from '../../types';
 import { MAX_SCALE, MIN_SCALE, NO_FRAMES } from './constants';
 import LoadingStatus from './LoadingStatus';
-import usePreloadImages from './usePreloadImages';
+import usePreloadFrames from './usePreloadFrames';
 import useViewerGestures from './useViewerGestures';
+import { getNearestIndex } from './utils';
 import ZoomButton from './ZoomButton';
 
 const DEFAULT_FRAME_COUNT = 36;
@@ -18,7 +19,7 @@ type ProductViewerProps = {
 
 const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
   const [isFirstFrameSettled, setIsFirstFrameSettled] = useState(false);
-  const loadedCount = usePreloadImages(
+  const { loadedIndexes, settledCount } = usePreloadFrames(
     isFirstFrameSettled ? frames : NO_FRAMES
   );
   const {
@@ -31,7 +32,9 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
     isZoomed,
   } = useViewerGestures(frames.length);
 
-  const frame = frames.at(frameIndex);
+  const frame = frames.at(
+    getNearestIndex(frameIndex, loadedIndexes, frames.length)
+  );
   const frameCount = frames.length || DEFAULT_FRAME_COUNT;
   const settleFirstFrame = () => setIsFirstFrameSettled(true);
 
@@ -69,14 +72,14 @@ const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
             }}
           />
         )}
-        <LoadingStatus loadedCount={loadedCount} frameCount={frameCount} />
+        <LoadingStatus loadedCount={settledCount} frameCount={frameCount} />
       </div>
 
       <div className="mt-3 flex items-center gap-3">
         <input
           type="range"
           aria-label="Rotate product"
-          aria-valuetext={`${frame?.angle ?? 0}°`}
+          aria-valuetext={`${frames.at(frameIndex)?.angle ?? 0}°`}
           min={0}
           max={frameCount - 1}
           value={frameIndex}

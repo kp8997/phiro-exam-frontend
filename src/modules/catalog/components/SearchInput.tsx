@@ -1,6 +1,7 @@
 import { LoaderCircle, Search, X } from 'lucide-react';
 
-const MAX_KEYWORD_LENGTH = 100;
+import { MAX_KEYWORD_LENGTH } from '../constants';
+
 const ICON_CLASSES =
   'pointer-events-none absolute top-3 left-3 size-5 text-text-subdued transition-opacity duration-200';
 
@@ -11,7 +12,7 @@ type SearchInputProps = {
 };
 
 const SearchInput = ({ value, isSearching, onChange }: SearchInputProps) => (
-  <div className="relative w-full sm:w-80">
+  <div className="relative w-full lg:w-80">
     <Search
       aria-hidden="true"
       className={`${ICON_CLASSES} ${isSearching ? 'opacity-0' : ''}`}

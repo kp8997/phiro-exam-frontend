@@ -27,7 +27,7 @@ The folder structure and coding conventions follow the style I use in my work at
 
 ### Manual test plan
 
-- I manually test on my real device for desktop, mobile, and tablet devices
+- I manually tested on my real device for desktop, mobile, and tablet devices
 - I tested all the pages for across different browsers like chrome, safari,firefox
 - I tested on performance for different network conditions (fast, slow, on 4g, on 3g, on slow 3g, offline, etc)
 - I tested on behaviors like hover, clicking, typing, scrolling, touching, dragging, swiping, pinch and zoom
@@ -145,4 +145,4 @@ React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-ge
 
 ## AI disclosure
 
-This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, simple layout of pages, the tests and this README.
+This project is built initially with the help of Claude Code (Anthropic), which generated the scaffold, simple layout of pages, enhance some UI, the tests and this README.

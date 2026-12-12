@@ -3,8 +3,13 @@ import isActiveJob from './isActiveJob';
 
 const STORAGE_KEY = 'phiro/jobs';
 
-export const getSavedJobs = (): Job[] =>
-  JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+export const getSavedJobs = (): Job[] => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+  } catch {
+    return [];
+  }
+};
 
 const setSavedJobs = (jobs: Job[]) =>
   localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));

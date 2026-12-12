@@ -7,16 +7,12 @@ import {
 import { ASSETS_QUERY_KEY } from '../../../shared/api/constants';
 import request from '../../../shared/api/request';
 import type { GetAssetsResponse } from '../../../shared/types/assets';
+import type { CatalogFilters } from '../types';
 
-const PAGE_SIZE = 200;
 const CACHE_TIME_MS = 30 * 60 * 1000;
 
-const getAssets = (keyword: string, cursor: string) => {
-  const params = new URLSearchParams({
-    limit: String(PAGE_SIZE),
-    q: keyword,
-    cursor,
-  });
+const getAssets = (filters: CatalogFilters, cursor: string) => {
+  const params = new URLSearchParams({ ...filters, cursor });
 
   return request<GetAssetsResponse>(`/api/assets?${params}`);
 };
@@ -26,10 +22,10 @@ const selectProducts = ({ pages }: InfiniteData<GetAssetsResponse>) => ({
   total: pages[0].total,
 });
 
-const useGetAssets = (keyword: string) =>
+const useGetAssets = (filters: CatalogFilters) =>
   useInfiniteQuery({
-    queryKey: [...ASSETS_QUERY_KEY, keyword],
-    queryFn: ({ pageParam }) => getAssets(keyword, pageParam),
+    queryKey: [...ASSETS_QUERY_KEY, filters],
+    queryFn: ({ pageParam }) => getAssets(filters, pageParam),
     initialPageParam: '',
     getNextPageParam: lastPage => lastPage.next_cursor,
     select: selectProducts,

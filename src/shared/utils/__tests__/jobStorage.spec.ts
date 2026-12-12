@@ -20,6 +20,12 @@ describe('jobStorage', () => {
     expect(getSavedJobs()).toEqual([]);
   });
 
+  it('returns an empty list when the saved data is damaged', () => {
+    localStorage.setItem('phiro/jobs', '[{');
+
+    expect(getSavedJobs()).toEqual([]);
+  });
+
   it('adds the newest job first', () => {
     addJob(createJob('job_1'));
     addJob(createJob('job_2'));

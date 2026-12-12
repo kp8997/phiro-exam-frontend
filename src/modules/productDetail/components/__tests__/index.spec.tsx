@@ -1,5 +1,5 @@
 import fetchMock from '@fetch-mock/vitest';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createMockAssets } from '../../../../shared/__mockData__/assets';
@@ -17,6 +17,14 @@ const frames = Array.from({ length: 36 }, (_, index) => ({
   height: 1920,
 }));
 
+class LoadedImage extends EventTarget {
+  set src(_url: string) {
+    queueMicrotask(() => this.dispatchEvent(new Event('load')));
+  }
+
+  removeAttribute() {}
+}
+
 describe('ProductDetail', () => {
   beforeEach(() => {
     fetchMock
@@ -31,6 +39,7 @@ describe('ProductDetail', () => {
   afterEach(() => {
     fetchMock.mockRestore();
     localStorage.clear();
+    vi.unstubAllGlobals();
   });
 
   describe('when the product exists', () => {
@@ -48,8 +57,12 @@ describe('ProductDetail', () => {
     });
 
     it('rotates the product with the slider', async () => {
+      vi.stubGlobal('Image', LoadedImage);
       renderRoute(PRODUCT_ROUTE);
-      expect(await screen.findByAltText('Product at 0°')).toBeVisible();
+      fireEvent.load(await screen.findByAltText('Product at 0°'));
+      await waitFor(() =>
+        expect(screen.getByText('Preparing the 360° view')).not.toBeVisible()
+      );
 
       fireEvent.change(screen.getByRole('slider', { name: 'Rotate product' }), {
         target: { value: '9' },

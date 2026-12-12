@@ -8,7 +8,6 @@ import ProductCardSkeleton from './ProductCardSkeleton';
 
 const CARD_HEIGHT = 240;
 const OVERSCAN_ROWS = 2;
-const LOAD_MORE_THRESHOLD = 100;
 const SKELETON_COUNT = 24;
 const SKELETON_DELAY_MS = 100;
 
@@ -16,6 +15,8 @@ const keepWindowScroll = () => {};
 
 type ProductGridProps = {
   products: Asset[];
+  loadMoreThreshold: number;
+  isStatusVisible: boolean;
   hasMore: boolean;
   canLoadMore: boolean;
   onLoadMore: VoidFunction;
@@ -23,6 +24,8 @@ type ProductGridProps = {
 
 const ProductGrid = ({
   products,
+  loadMoreThreshold,
+  isStatusVisible,
   hasMore,
   canLoadMore,
   onLoadMore,
@@ -38,7 +41,7 @@ const ProductGrid = ({
 
   const virtualItems = virtualizer.getVirtualItems();
   const lastRenderedIndex = virtualItems.at(-1)?.index ?? 0;
-  const isNearEnd = lastRenderedIndex >= products.length - LOAD_MORE_THRESHOLD;
+  const isNearEnd = lastRenderedIndex >= products.length - loadMoreThreshold;
 
   useEffect(() => {
     if (isNearEnd && canLoadMore) onLoadMore();
@@ -66,7 +69,10 @@ const ProductGrid = ({
             }}
           >
             {product ? (
-              <ProductCard product={product} />
+              <ProductCard
+                product={product}
+                isStatusVisible={isStatusVisible}
+              />
             ) : (
               <ProductCardSkeleton delayMs={lane * SKELETON_DELAY_MS} />
             )}

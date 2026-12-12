@@ -1,5 +1,6 @@
-import type { Asset } from '../../../shared/types/assets';
 import Skeleton from '../../../shared/components/Skeleton';
+import { ASSET_STATUSES } from '../../../shared/constants/assetStatuses';
+import type { Asset } from '../../../shared/types/assets';
 
 type ProductInfoProps = {
   productId: string;
@@ -10,7 +11,7 @@ type ProductInfoProps = {
 const ProductInfo = ({ productId, product, isLoading }: ProductInfoProps) => {
   const details = [
     { label: 'Project', value: product?.project },
-    { label: 'Status', value: product?.status },
+    { label: 'Status', value: product && ASSET_STATUSES[product.status].text },
   ];
 
   return (
@@ -26,7 +27,7 @@ const ProductInfo = ({ productId, product, isLoading }: ProductInfoProps) => {
         {details.map(({ label, value }) => (
           <div key={label} className="col-span-2 grid grid-cols-subgrid">
             <dt className="text-text-subdued">{label}</dt>
-            <dd className="capitalize">
+            <dd>
               {isLoading ? <Skeleton className="h-6 w-32" /> : (value ?? '–')}
             </dd>
           </div>

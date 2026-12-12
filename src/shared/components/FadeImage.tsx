@@ -1,5 +1,7 @@
 import { useState, type ComponentProps } from 'react';
 
+import useIsOnline from '../hooks/useIsOnline';
+
 const loadedUrls = new Set<string>();
 
 type FadeImageProps = ComponentProps<'img'> & {
@@ -11,12 +13,17 @@ const FadeImage = ({
   alt,
   className = '',
   onLoad,
+  onError,
   ...imageProps
 }: FadeImageProps) => {
+  const isOnline = useIsOnline();
   const [isLoaded, setIsLoaded] = useState(() => loadedUrls.has(src));
+  const [hasFailed, setHasFailed] = useState(false);
+  const isRetrying = hasFailed && isOnline;
 
   return (
     <img
+      key={String(isRetrying)}
       {...imageProps}
       src={src}
       alt={alt}
@@ -24,6 +31,10 @@ const FadeImage = ({
         loadedUrls.add(src);
         setIsLoaded(true);
         onLoad?.(event);
+      }}
+      onError={event => {
+        setHasFailed(true);
+        onError?.(event);
       }}
       className={`transition-[opacity,scale] duration-300 ease-out ${isLoaded ? '' : 'opacity-0'} ${className}`}
     />

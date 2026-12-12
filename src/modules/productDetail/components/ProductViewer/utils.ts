@@ -1,6 +1,7 @@
-import type { Position } from '../../types';
+import type { Frame, Position } from '../../types';
 
 const PIXELS_PER_FRAME = 12;
+const LOADING_STEPS = [9, 3, 1];
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
@@ -20,3 +21,31 @@ export const keepInsideViewer = ({ x, y }: Position, scale: number) => {
 
   return { x: clamp(x, -limit, limit), y: clamp(y, -limit, limit) };
 };
+
+export const sortFromCoarseToFine = (frames: Frame[]) => [
+  ...new Set(
+    LOADING_STEPS.flatMap(step =>
+      frames.filter(({ index }) => index % step === 0)
+    )
+  ),
+];
+
+const getFrameDistance = (from: number, to: number, frameCount: number) => {
+  const distance = Math.abs(from - to);
+
+  return Math.min(distance, frameCount - distance);
+};
+
+export const getNearestIndex = (
+  frameIndex: number,
+  loadedIndexes: number[],
+  frameCount: number
+) =>
+  loadedIndexes.reduce(
+    (nearestIndex, loadedIndex) =>
+      getFrameDistance(frameIndex, loadedIndex, frameCount) <
+      getFrameDistance(frameIndex, nearestIndex, frameCount)
+        ? loadedIndex
+        : nearestIndex,
+    loadedIndexes[0] ?? 0
+  );
