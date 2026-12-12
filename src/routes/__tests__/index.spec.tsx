@@ -18,8 +18,8 @@ describe('appRoutes', () => {
   it.each([
     { path: '/', heading: 'Catalog' },
     { path: '/products/ast_00042', heading: 'ast_00042' },
-    { path: '/jobs', heading: 'Jobs' },
-    { path: '/unknown', heading: 'Page not found' },
+    { path: '/jobs', heading: 'Orders' },
+    { path: '/unknown', heading: 'We couldn’t find this page' },
   ])('renders $heading at $path', async ({ path, heading }) => {
     renderRoute(path);
 

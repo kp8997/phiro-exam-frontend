@@ -1,3 +1,1 @@
-import Jobs from './components';
-
-export default Jobs;
+export { default as Component } from './components';

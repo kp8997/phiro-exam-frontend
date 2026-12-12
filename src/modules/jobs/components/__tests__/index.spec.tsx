@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { Job } from '../../../../shared/types/jobs';
-import { getSavedJobs, saveJob } from '../../../../shared/utils/jobStorage';
+import { addJob, getSavedJobs } from '../../../../shared/utils/jobStorage';
 import renderRoute from '../../../../testHelpers/renderRoute';
 
 const JOB_ENDPOINT = 'path:/api/jobs/job_1';
@@ -41,11 +41,11 @@ describe('Jobs', () => {
   it('shows an empty state without jobs', async () => {
     renderRoute('/jobs');
 
-    expect(await screen.findByText('No jobs yet')).toBeVisible();
+    expect(await screen.findByText('No orders yet')).toBeVisible();
   });
 
   it('updates the progress until the job is completed', async () => {
-    saveJob(mockJob);
+    addJob(mockJob);
     fetchMock.getOnce(JOB_ENDPOINT, createResponse({}));
     fetchMock.get(
       JOB_ENDPOINT,
@@ -64,7 +64,7 @@ describe('Jobs', () => {
     ).toBeVisible();
     expect(screen.getByText('100%')).toBeVisible();
     expect(
-      screen.queryByRole('button', { name: 'Cancel job' })
+      screen.queryByRole('button', { name: 'Cancel' })
     ).not.toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('Jobs', () => {
   ] as const)(
     'keeps a $status job without asking the backend',
     async ({ status, text }) => {
-      saveJob({ ...mockJob, status });
+      addJob({ ...mockJob, status });
       renderRoute('/jobs');
 
       expect(await screen.findByText(text)).toBeVisible();
@@ -83,7 +83,7 @@ describe('Jobs', () => {
   );
 
   it('confirms the cancel request and keeps the job', async () => {
-    saveJob(mockJob);
+    addJob(mockJob);
     fetchMock.get(JOB_ENDPOINT, createResponse({}));
     fetchMock.post(
       CANCEL_ENDPOINT,
@@ -93,11 +93,14 @@ describe('Jobs', () => {
     renderRoute('/jobs');
 
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Cancel job' })
+      await screen.findByRole('button', { name: 'Cancel' })
     );
-    expect(screen.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    expect(screen.getByText('Cancelling your order…')).toBeVisible();
 
-    expect(await screen.findByText(/Cancel request received/)).toBeVisible();
+    expect(
+      await screen.findByText('Your cancellation is confirmed.')
+    ).toBeVisible();
     expect(await screen.findByText('Cancelled')).toBeVisible();
     expect(getSavedJobs()).toEqual([
       { ...mockJob, status: 'cancelled', progress: 41 },
@@ -105,7 +108,7 @@ describe('Jobs', () => {
   });
 
   it('explains why a finished job cannot be cancelled', async () => {
-    saveJob(mockJob);
+    addJob(mockJob);
     fetchMock.getOnce(JOB_ENDPOINT, createResponse({ progress: 99 }));
     fetchMock.get(
       JOB_ENDPOINT,
@@ -118,14 +121,16 @@ describe('Jobs', () => {
     renderRoute('/jobs');
     await screen.findByText('In progress');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel job' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Already done');
     expect(await screen.findByText('Completed')).toBeVisible();
+    expect(
+      screen.getByText('It was completed before we could cancel it.')
+    ).toBeVisible();
   });
 
   it('keeps a job that the backend has removed', async () => {
-    saveJob({ ...mockJob, status: 'running', progress: 60 });
+    addJob({ ...mockJob, status: 'running', progress: 60 });
     fetchMock.get(JOB_ENDPOINT, {
       status: 404,
       body: { error: { code: 'not_found', message: 'Not found' } },
@@ -137,13 +142,11 @@ describe('Jobs', () => {
   });
 
   it('keeps the last progress when the backend is down', async () => {
-    saveJob({ ...mockJob, status: 'running', progress: 60 });
+    addJob({ ...mockJob, status: 'running', progress: 60 });
     fetchMock.get(JOB_ENDPOINT, 500);
     renderRoute('/jobs');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Progress could not be updated'
-    );
+    expect(await screen.findByText('Reconnecting…')).toBeVisible();
     expect(screen.getByText('60%')).toBeVisible();
   });
 });

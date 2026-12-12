@@ -1,15 +1,15 @@
-import Icon from '../../../../shared/components/Icon';
+import type { LucideIcon } from 'lucide-react';
 
 type ZoomButtonProps = {
   label: string;
-  iconPath: string;
+  icon: LucideIcon;
   disabled: boolean;
   onClick: VoidFunction;
 };
 
 const ZoomButton = ({
   label,
-  iconPath,
+  icon: Icon,
   disabled,
   onClick,
 }: ZoomButtonProps) => (
@@ -18,9 +18,9 @@ const ZoomButton = ({
     aria-label={label}
     disabled={disabled}
     onClick={onClick}
-    className="flex size-11 cursor-pointer items-center justify-center rounded-md border border-border-strong bg-surface transition-colors hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
+    className="flex size-11 cursor-pointer items-center justify-center rounded-md border border-border-strong bg-surface transition hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
   >
-    <Icon path={iconPath} />
+    <Icon aria-hidden="true" className="size-5" />
   </button>
 );
 

@@ -1,14 +1,17 @@
-import { Link } from 'react-router';
+import { Armchair } from 'lucide-react';
 
 import { ROUTES } from '../../routes/constants';
+import LinkButton from './Button/LinkButton';
+import Message from './Message';
 
 const NotFound = () => (
-  <>
-    <h1 className="text-2xl font-semibold">Page not found</h1>
-    <Link to={ROUTES.CATALOG} className="mt-4 inline-block underline">
-      Back to catalog
-    </Link>
-  </>
+  <Message
+    icon={Armchair}
+    title="We couldn’t find this page"
+    text="It may have moved, or the link may be incomplete."
+  >
+    <LinkButton text="Browse the catalog" to={ROUTES.CATALOG} />
+  </Message>
 );
 
 export default NotFound;

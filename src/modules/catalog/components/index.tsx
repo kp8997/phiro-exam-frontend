@@ -1,74 +1,67 @@
 import BackToTopButton from '../../../shared/components/BackToTopButton';
 import ErrorMessage from '../../../shared/components/ErrorMessage';
+import PageHeader from '../../../shared/components/PageHeader';
 import useDebounce from '../../../shared/hooks/useDebounce';
+import type { Asset } from '../../../shared/types/assets';
 import useGetAssets from '../apiCalls/useGetAssets';
 import useSearchKeyword from '../hooks/useSearchKeyword';
+import { getProductCountText } from '../utils';
 import EmptyState from './EmptyState';
 import ProductGrid from './ProductGrid';
-import ProductGridSkeleton from './ProductGridSkeleton';
 import SearchInput from './SearchInput';
 
 const SEARCH_DELAY_MS = 300;
+const NO_PRODUCTS: Asset[] = [];
 
 const Catalog = () => {
   const { keyword, setKeyword } = useSearchKeyword();
   const debouncedKeyword = useDebounce(keyword, SEARCH_DELAY_MS);
   const {
     data,
-    error,
+    isError,
     isPending,
     isPlaceholderData,
     isFetching,
-    isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
     refetch,
   } = useGetAssets(debouncedKeyword);
+  const isSearching = keyword !== debouncedKeyword || isPlaceholderData;
+  const hasFailed = isError && !isFetching;
+  const loadingText = isPending ? 'Loading products…' : '';
+  const summary = data ? getProductCountText(data.total) : loadingText;
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mt-3 mb-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-background py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-semibold">Catalog</h1>
-          {data && (
-            <p className="text-text-subdued tabular-nums">
-              {data.total.toLocaleString('en')}{' '}
-              {data.total === 1 ? 'product' : 'products'}
-            </p>
-          )}
-        </div>
-        <SearchInput value={keyword} onChange={setKeyword} />
+      <div className="sticky top-0 z-10 -mt-3 mb-1 bg-background py-3">
+        <PageHeader title="Catalog" summary={summary}>
+          <SearchInput
+            value={keyword}
+            isSearching={isSearching}
+            onChange={setKeyword}
+          />
+        </PageHeader>
       </div>
 
-      {isPending && <ProductGridSkeleton />}
+      <div
+        aria-busy={isSearching}
+        className="transition-opacity duration-300 aria-busy:opacity-30"
+      >
+        {data?.total === 0 ? (
+          <EmptyState onClearSearch={() => setKeyword('')} />
+        ) : (
+          <ProductGrid
+            products={data?.products ?? NO_PRODUCTS}
+            hasMore={!hasFailed && (isPending || hasNextPage)}
+            canLoadMore={hasNextPage && !isFetching && !hasFailed}
+            onLoadMore={fetchNextPage}
+          />
+        )}
+      </div>
 
-      {data && (
-        <div
-          aria-busy={isPlaceholderData}
-          className="transition-opacity duration-200 aria-busy:opacity-50 aria-busy:delay-300"
-        >
-          {data.total === 0 ? (
-            <EmptyState onClearSearch={() => setKeyword('')} />
-          ) : (
-            <ProductGrid
-              products={data.products}
-              canLoadMore={hasNextPage && !isFetching && !error}
-              onLoadMore={fetchNextPage}
-            />
-          )}
-        </div>
-      )}
-
-      {isFetchingNextPage && (
-        <p role="status" className="py-6 text-center text-text-subdued">
-          Loading more products…
-        </p>
-      )}
-
-      {error && (
+      {hasFailed && (
         <ErrorMessage
-          title="Products could not be loaded"
-          message={error.message}
+          title="We couldn’t load the products"
           onRetry={data ? fetchNextPage : refetch}
         />
       )}

@@ -1,17 +1,26 @@
+import { useState } from 'react';
+import { Armchair, Minus, Plus } from 'lucide-react';
+
+import FadeImage from '../../../../shared/components/FadeImage';
 import type { Frame } from '../../types';
-import { MAX_SCALE, MIN_SCALE } from './constants';
+import { MAX_SCALE, MIN_SCALE, NO_FRAMES } from './constants';
+import LoadingStatus from './LoadingStatus';
 import usePreloadImages from './usePreloadImages';
 import useViewerGestures from './useViewerGestures';
 import ZoomButton from './ZoomButton';
 
+const DEFAULT_FRAME_COUNT = 36;
 const ZOOM_STEP = 1;
 
 type ProductViewerProps = {
-  frames: Frame[];
+  frames?: Frame[];
 };
 
-const ProductViewer = ({ frames }: ProductViewerProps) => {
-  const settledCount = usePreloadImages(frames);
+const ProductViewer = ({ frames = NO_FRAMES }: ProductViewerProps) => {
+  const [isFirstFrameSettled, setIsFirstFrameSettled] = useState(false);
+  const loadedCount = usePreloadImages(
+    isFirstFrameSettled ? frames : NO_FRAMES
+  );
   const {
     viewerRef,
     frameIndex,
@@ -22,8 +31,9 @@ const ProductViewer = ({ frames }: ProductViewerProps) => {
     isZoomed,
   } = useViewerGestures(frames.length);
 
-  const { url, angle, width, height } = frames[frameIndex];
-  const isLoading = settledCount < frames.length;
+  const frame = frames.at(frameIndex);
+  const frameCount = frames.length || DEFAULT_FRAME_COUNT;
+  const settleFirstFrame = () => setIsFirstFrameSettled(true);
 
   return (
     <section aria-label="360° view">
@@ -32,49 +42,58 @@ const ProductViewer = ({ frames }: ProductViewerProps) => {
         data-testid="product-viewer"
         className={`relative aspect-square cursor-grab overflow-hidden rounded-md border border-border bg-surface select-none active:cursor-grabbing ${isZoomed ? 'touch-none' : 'touch-pan-y'}`}
       >
-        <img
-          src={url}
-          alt={`Product at ${angle}°`}
-          width={width}
-          height={height}
-          decoding="sync"
-          draggable={false}
-          className="pointer-events-none size-full"
-          style={{
-            transform: `translate(${position.x * 100}%, ${position.y * 100}%) scale(${scale})`,
-          }}
-        />
-        {isLoading && (
-          <p
-            role="status"
-            className="absolute inset-x-0 bottom-3 text-center text-sm text-text-subdued tabular-nums"
-          >
-            Loading 360° view: {settledCount} of {frames.length}
-          </p>
+        <div
+          hidden={isFirstFrameSettled}
+          className="appear absolute inset-0 flex items-center justify-center text-sand"
+        >
+          <Armchair
+            aria-hidden="true"
+            className="size-1/4 animate-breathe"
+            strokeWidth={0.5}
+          />
+        </div>
+        {frame && (
+          <FadeImage
+            src={frame.url}
+            alt={`Product at ${frame.angle}°`}
+            width={frame.width}
+            height={frame.height}
+            decoding="sync"
+            fetchPriority="high"
+            draggable={false}
+            onLoad={settleFirstFrame}
+            onError={settleFirstFrame}
+            className="pointer-events-none size-full"
+            style={{
+              transform: `translate(${position.x * 100}%, ${position.y * 100}%) scale(${scale})`,
+            }}
+          />
         )}
+        <LoadingStatus loadedCount={loadedCount} frameCount={frameCount} />
       </div>
 
       <div className="mt-3 flex items-center gap-3">
         <input
           type="range"
           aria-label="Rotate product"
-          aria-valuetext={`${angle}°`}
+          aria-valuetext={`${frame?.angle ?? 0}°`}
           min={0}
-          max={frames.length - 1}
+          max={frameCount - 1}
           value={frameIndex}
+          disabled={!frame}
           onChange={event => setFrameIndex(Number(event.target.value))}
-          className="h-11 min-w-0 flex-1 cursor-pointer"
+          className="slider min-w-0 flex-1"
         />
         <ZoomButton
           label="Zoom out"
-          iconPath="M5 12h14"
-          disabled={scale === MIN_SCALE}
+          icon={Minus}
+          disabled={!frame || scale === MIN_SCALE}
           onClick={() => zoomTo(scale - ZOOM_STEP)}
         />
         <ZoomButton
           label="Zoom in"
-          iconPath="M12 5v14M5 12h14"
-          disabled={scale === MAX_SCALE}
+          icon={Plus}
+          disabled={!frame || scale === MAX_SCALE}
           onClick={() => zoomTo(scale + ZOOM_STEP)}
         />
       </div>

@@ -4,25 +4,21 @@ import {
   type InfiniteData,
 } from '@tanstack/react-query';
 
+import { ASSETS_QUERY_KEY } from '../../../shared/api/constants';
 import request from '../../../shared/api/request';
 import type { GetAssetsResponse } from '../../../shared/types/assets';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 200;
+const CACHE_TIME_MS = 30 * 60 * 1000;
 
-type GetAssetsParams = {
-  keyword: string;
-  cursor: string;
-  signal: AbortSignal;
-};
-
-const getAssets = ({ keyword, cursor, signal }: GetAssetsParams) => {
+const getAssets = (keyword: string, cursor: string) => {
   const params = new URLSearchParams({
     limit: String(PAGE_SIZE),
     q: keyword,
     cursor,
   });
 
-  return request<GetAssetsResponse>(`/api/assets?${params}`, { signal });
+  return request<GetAssetsResponse>(`/api/assets?${params}`);
 };
 
 const selectProducts = ({ pages }: InfiniteData<GetAssetsResponse>) => ({
@@ -32,14 +28,14 @@ const selectProducts = ({ pages }: InfiniteData<GetAssetsResponse>) => ({
 
 const useGetAssets = (keyword: string) =>
   useInfiniteQuery({
-    queryKey: ['assets', keyword],
-    queryFn: ({ pageParam, signal }) =>
-      getAssets({ keyword, cursor: pageParam, signal }),
+    queryKey: [...ASSETS_QUERY_KEY, keyword],
+    queryFn: ({ pageParam }) => getAssets(keyword, pageParam),
     initialPageParam: '',
     getNextPageParam: lastPage => lastPage.next_cursor,
     select: selectProducts,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    gcTime: CACHE_TIME_MS,
   });
 
 export default useGetAssets;

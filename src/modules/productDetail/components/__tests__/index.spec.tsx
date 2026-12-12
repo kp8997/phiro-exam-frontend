@@ -1,5 +1,5 @@
 import fetchMock from '@fetch-mock/vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createMockAssets } from '../../../../shared/__mockData__/assets';
@@ -84,18 +84,23 @@ describe('ProductDetail', () => {
       renderRoute(PRODUCT_ROUTE);
       await screen.findByRole('heading', { name: 'Stella poster 1234' });
 
-      await userEvent.click(screen.getByRole('button', { name: 'Start job' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Order' }));
       expect(
-        screen.getByRole('button', { name: 'Sending request…' })
+        screen.getByRole('button', { name: 'Sending your order…' })
       ).toBeDisabled();
 
       expect(await screen.findByText('job_42')).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Start job' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Order' })).toBeEnabled();
       expect(fetchMock).toHavePosted('path:/api/jobs', {
         body: { label: 'Stella poster 1234' },
       });
       expect(getSavedJobs()).toMatchObject([
-        { job_id: 'job_42', productId: 'ast_1234', status: 'queued' },
+        {
+          job_id: 'job_42',
+          productId: 'ast_1234',
+          productImageUrl: '/img/assets/ast_1234.png',
+          status: 'queued',
+        },
       ]);
     });
 
@@ -107,20 +112,34 @@ describe('ProductDetail', () => {
       renderRoute(PRODUCT_ROUTE);
 
       await userEvent.click(
-        await screen.findByRole('button', { name: 'Start job' })
+        await screen.findByRole('button', { name: 'Order' })
       );
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Server error'
+        'Your order didn’t go through'
       );
-      expect(screen.getByRole('button', { name: 'Start job' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Order' })).toBeEnabled();
+    });
+
+    it('explains the order on hover', async () => {
+      renderRoute(PRODUCT_ROUTE);
+      const infoButton = await screen.findByRole('button', {
+        name: 'What happens when I order?',
+      });
+      expect(screen.getByText(/simulated long job/)).not.toBeVisible();
+
+      await userEvent.hover(infoButton);
+      expect(screen.getByText(/simulated long job/)).toBeVisible();
+
+      await userEvent.unhover(infoButton);
+      expect(screen.getByText(/simulated long job/)).not.toBeVisible();
     });
 
     it('links to the job status page', async () => {
       renderRoute(PRODUCT_ROUTE);
 
       expect(
-        await screen.findByRole('link', { name: 'View job status' })
+        await screen.findByRole('link', { name: 'Track your orders' })
       ).toHaveAttribute('href', '/jobs');
     });
   });
@@ -132,8 +151,20 @@ describe('ProductDetail', () => {
     });
     renderRoute(PRODUCT_ROUTE);
 
+    expect(await screen.findByText('We couldn’t find this page')).toBeVisible();
+  });
+
+  it('reuses the product that the catalog already loaded', async () => {
+    fetchMock.get(FRAMES_ENDPOINT, { product_id: 'ast_1234', frames });
+    const { router } = renderRoute('/?q=1234');
+    await screen.findByText('Stella poster 1234');
+    fetchMock.clearHistory();
+
+    await act(() => router.navigate(PRODUCT_ROUTE));
+
     expect(
-      await screen.findByRole('heading', { name: 'Page not found' })
+      screen.getByRole('heading', { name: 'Stella poster 1234' })
     ).toBeVisible();
+    expect(fetchMock).not.toHaveFetched('path:/api/assets');
   });
 });

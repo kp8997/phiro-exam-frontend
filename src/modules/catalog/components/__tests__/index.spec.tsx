@@ -44,11 +44,12 @@ describe('Catalog', () => {
   it('renders only the visible part of a long list', async () => {
     mockAssets(
       { q: '', cursor: '' },
-      { items: createMockAssets(100), next_cursor: null, total: 100 }
+      { items: createMockAssets(200), next_cursor: null, total: 200 }
     );
     renderRoute('/');
 
-    const grid = await screen.findByRole('list', { name: 'Products' });
+    await screen.findByText('Stella poster 0');
+    const grid = screen.getByRole('list', { name: 'Products' });
 
     expect(within(grid).getAllByRole('listitem').length).toBeLessThan(50);
   });
@@ -107,9 +108,7 @@ describe('Catalog', () => {
     await waitFor(() => expect(fetchMock.callHistory.calls()).toHaveLength(2));
 
     expect(screen.getByText('Stella poster 0')).toBeVisible();
-    expect(
-      screen.queryByRole('status', { name: 'Loading products' })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading products…')).not.toBeInTheDocument();
     expect(await screen.findByText('Stella poster 7')).toBeVisible();
   });
 
@@ -125,9 +124,11 @@ describe('Catalog', () => {
     renderRoute('/?q=chair');
 
     expect(
-      await screen.findByText('No products match your search')
+      await screen.findByText('Nothing matches your search')
     ).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show all products' })
+    );
 
     expect(await screen.findByText('Stella poster 0')).toBeVisible();
     expect(screen.getByRole('searchbox')).toHaveValue('');
@@ -141,7 +142,9 @@ describe('Catalog', () => {
     );
     renderRoute('/');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Server error');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We couldn’t load the products'
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Stella poster 0')).toBeVisible();

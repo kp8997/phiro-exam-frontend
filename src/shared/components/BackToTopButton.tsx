@@ -1,6 +1,7 @@
+import { ArrowUp } from 'lucide-react';
+
 import useIsScrolledDown from '../hooks/useIsScrolledDown';
 import glideToTop from '../utils/glideToTop';
-import Icon from './Icon';
 
 const BackToTopButton = () => {
   const isScrolledDown = useIsScrolledDown();
@@ -12,9 +13,9 @@ const BackToTopButton = () => {
       type="button"
       aria-label="Back to top"
       onClick={glideToTop}
-      className="fixed right-4 bottom-6 z-10 flex size-12 cursor-pointer items-center justify-center rounded-full bg-text text-surface shadow-lg ring-2 ring-surface transition hover:bg-text-subdued active:scale-90 md:right-6"
+      className="appear fixed right-4 bottom-6 z-10 flex size-12 cursor-pointer items-center justify-center rounded-full bg-accent text-surface shadow-lg ring-2 ring-surface hover:bg-accent-hover active:scale-90 md:right-6"
     >
-      <Icon path="M12 19V5M5 12l7-7 7 7" />
+      <ArrowUp aria-hidden="true" className="size-6" />
     </button>
   );
 };

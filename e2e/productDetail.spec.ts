@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('loads all 36 angles', async ({ page }) => {
-  await expect(page.getByText(/Loading 360° view/)).toBeHidden({
+  await expect(page.getByText(/Preparing the 360° view/)).toBeHidden({
     timeout: 20_000,
   });
 
@@ -124,10 +124,10 @@ PINCH_DIRECTIONS.forEach(({ name, dx, dy }) => {
   });
 });
 
-test('starts a job and opens the job status page', async ({ page }) => {
-  await page.getByRole('button', { name: 'Start job' }).click();
-  await expect(page.getByText(/Request received/)).toBeVisible();
+test('orders a product and opens the orders page', async ({ page }) => {
+  await page.getByRole('button', { name: 'Order', exact: true }).click();
+  await expect(page.getByText(/Order received/)).toBeVisible();
 
-  await page.getByRole('link', { name: 'View job status' }).click();
+  await page.getByRole('link', { name: 'Track your orders' }).click();
   await expect(page).toHaveURL('/jobs');
 });

@@ -1,18 +1,22 @@
+import { CloudOff } from 'lucide-react';
+
 import Button from './Button';
+import Message from './Message';
 
 type ErrorMessageProps = {
   title: string;
-  message: string;
   onRetry: VoidFunction;
 };
 
-const ErrorMessage = ({ title, message, onRetry }: ErrorMessageProps) => (
-  <div role="alert" className="flex flex-col items-center gap-4 py-12">
-    <div className="text-center">
-      <p className="font-medium">{title}</p>
-      <p className="text-text-subdued">{message}</p>
-    </div>
-    <Button text="Try again" onClick={onRetry} />
+const ErrorMessage = ({ title, onRetry }: ErrorMessageProps) => (
+  <div role="alert">
+    <Message
+      icon={CloudOff}
+      title={title}
+      text="Please check your connection, then try again."
+    >
+      <Button text="Try again" onClick={onRetry} />
+    </Message>
   </div>
 );
 

@@ -3,13 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import request from '../../../shared/api/request';
 import type { GetFramesResponse } from '../types';
 
+const getFrames = (productId: string) =>
+  request<GetFramesResponse>(`/api/products/${productId}/frames`);
+
 const useGetFrames = (productId: string) =>
   useQuery({
     queryKey: ['frames', productId],
-    queryFn: ({ signal }) =>
-      request<GetFramesResponse>(`/api/products/${productId}/frames`, {
-        signal,
-      }),
+    queryFn: () => getFrames(productId),
     select: response => response.frames,
     staleTime: Infinity,
   });

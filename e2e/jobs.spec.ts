@@ -7,11 +7,11 @@ test('shows live progress, cancels a job and keeps it on the page', async ({
   await expect(
     page.getByRole('heading', { name: 'Stella composition 8590' })
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Start job' }).click();
-  await expect(page.getByText(/Request received/)).toBeVisible();
-  await page.getByRole('link', { name: 'View job status' }).click();
+  await page.getByRole('button', { name: 'Order', exact: true }).click();
+  await expect(page.getByText(/Order received/)).toBeVisible();
+  await page.getByRole('link', { name: 'Track your orders' }).click();
 
-  const job = page.getByRole('list', { name: 'Jobs' }).getByRole('listitem');
+  const job = page.getByRole('list', { name: 'Orders' }).getByRole('listitem');
   await expect(job).toContainText('Stella composition 8590');
   await expect(job).toContainText('In progress');
   await expect
@@ -20,8 +20,8 @@ test('shows live progress, cancels a job and keeps it on the page', async ({
     )
     .toBeGreaterThan(2);
 
-  await job.getByRole('button', { name: 'Cancel job' }).click();
-  await expect(job).toContainText('Cancel request received');
+  await job.getByRole('button', { name: 'Cancel' }).click();
+  await expect(job).toContainText('Your cancellation is confirmed.');
   await expect(job).toContainText('Cancelled');
 
   await page.reload();

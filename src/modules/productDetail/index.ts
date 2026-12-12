@@ -1,3 +1,1 @@
-import ProductDetail from './components';
-
-export default ProductDetail;
+export { default as Component } from './components';

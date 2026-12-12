@@ -1,3 +1,1 @@
-import Catalog from './components';
-
-export default Catalog;
+export { default as Component } from './components';

@@ -25,7 +25,12 @@ The folder structure and coding conventions follow the style I use in my work at
 
 - Use AI to assist
 
-###
+### Manual test plan
+
+- I manually test on my real device for desktop, mobile, and tablet devices
+- I tested all the pages for across different browsers like chrome, safari,firefox
+- I tested on performance for different network conditions (fast, slow, on 4g, on 3g, on slow 3g, offline, etc)
+- I tested on behaviors like hover, clicking, typing, scrolling, touching, dragging, swiping, pinch and zoom
 
 ## Requirements
 
@@ -136,7 +141,7 @@ Tests live in a `__tests__` folder next to the code and end in `.spec.ts(x)`.
 
 ## Stack
 
-React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Vitest, React Testing Library, Playwright and nginx (Docker).
+React, TypeScript, Vite, React Router, TanStack Query, TanStack Virtual, @use-gesture/react, Tailwind CSS, Lucide icons, the Newsreader font (self-hosted, OFL licence), Vitest, React Testing Library, Playwright and nginx (Docker).
 
 ## AI disclosure
 

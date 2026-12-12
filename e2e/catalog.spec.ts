@@ -20,7 +20,7 @@ test('loads more products while scrolling and keeps the page light', async ({
 }) => {
   await page.goto('/');
   const grid = page.getByRole('list', { name: 'Products' });
-  await expect(grid).toBeVisible();
+  await expect(page.getByText('10,000 products')).toBeVisible();
   const firstHeight = (await grid.boundingBox())!.height;
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -48,7 +48,7 @@ test('finds a product, opens it and comes back to the same search', async ({
 test('restores the scroll position when coming back', async ({ page }) => {
   await page.goto('/');
   const grid = page.getByRole('list', { name: 'Products' });
-  await expect(grid).toBeVisible();
+  await expect(page.getByText('10,000 products')).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 2400));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(2400);
   await expect(grid.getByRole('link').first()).not.toBeInViewport();
@@ -62,7 +62,7 @@ test('restores the scroll position when coming back', async ({ page }) => {
 
 test('goes back to the top of a long list', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('list', { name: 'Products' })).toBeVisible();
+  await expect(page.getByText('10,000 products')).toBeVisible();
   const button = page.getByRole('button', { name: 'Back to top' });
   await expect(button).toBeHidden();
 
@@ -71,4 +71,38 @@ test('goes back to the top of a long list', async ({ page }) => {
 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(button).toBeHidden();
+});
+
+test('calls the API once when the page opens', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/api/assets?')) requests.push(request.url());
+  });
+
+  await page.goto('/');
+  await expect(page.getByText('10,000 products')).toBeVisible();
+  await page.waitForTimeout(500);
+
+  expect(requests).toHaveLength(1);
+});
+
+test('waits calmly for the rate limit, then continues', async ({ page }) => {
+  const notice = page.getByText(/We’ll continue automatically/);
+  await page.goto('/');
+  await expect(page.getByText('10,000 products')).toBeVisible();
+  const grid = page.getByRole('list', { name: 'Products' });
+  const firstHeight = (await grid.boundingBox())!.height;
+
+  await page.route('**/api/assets?*', route =>
+    route.fulfill({ status: 429, headers: { 'Retry-After': '1' } })
+  );
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
+
+  await page.unroute('**/api/assets?*');
+  await expect(notice).toBeHidden();
+  await expect
+    .poll(async () => (await grid.boundingBox())!.height)
+    .toBeGreaterThan(firstHeight);
 });

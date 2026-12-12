@@ -1,30 +1,37 @@
+import PageHeader from '../../../shared/components/PageHeader';
+import type { Job } from '../../../shared/types/jobs';
+import isActiveJob from '../../../shared/utils/isActiveJob';
 import useGetJobs from '../apiCalls/useGetJobs';
 import EmptyState from './EmptyState';
 import JobItem from './JobItem';
 
+const getSummary = (jobs: Job[], isReconnecting: boolean) => {
+  if (jobs.length === 0) return '';
+  if (isReconnecting) return 'Reconnecting…';
+
+  return `${jobs.filter(isActiveJob).length} active, ${jobs.length} in total`;
+};
+
 const Jobs = () => {
-  const { data: jobs, error } = useGetJobs();
+  const { data: jobs, isError } = useGetJobs();
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-semibold">Jobs</h1>
-
-      {error && (
-        <p role="alert" className="mt-4 text-danger">
-          Progress could not be updated. Trying again…
-        </p>
-      )}
+    <>
+      <PageHeader title="Orders" summary={getSummary(jobs, isError)} />
 
       {jobs.length === 0 ? (
         <EmptyState />
       ) : (
-        <ul aria-label="Jobs" className="mt-4 flex flex-col gap-4">
+        <ul
+          aria-label="Orders"
+          className="mt-4 divide-y divide-border rounded-md border border-border bg-surface"
+        >
           {jobs.map(job => (
             <JobItem key={job.job_id} job={job} />
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 };
 

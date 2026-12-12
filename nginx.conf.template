@@ -3,7 +3,8 @@ server {
   root /usr/share/nginx/html;
 
   gzip on;
-  gzip_types text/css application/javascript image/svg+xml;
+  gzip_proxied any;
+  gzip_types text/css application/javascript application/json image/svg+xml;
 
   location ~ ^/(api|img)/ {
     proxy_pass ${API_URL};

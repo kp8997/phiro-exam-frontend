@@ -2,75 +2,69 @@ import { Link, generatePath } from 'react-router';
 
 import { ROUTES } from '../../../routes/constants';
 import Button from '../../../shared/components/Button';
+import FadeImage from '../../../shared/components/FadeImage';
 import type { Job } from '../../../shared/types/jobs';
+import isActiveJob from '../../../shared/utils/isActiveJob';
 import useCancelJob from '../apiCalls/useCancelJob';
-import { isActive } from '../utils';
+import JobNote from './JobNote';
 import ProgressBar from './ProgressBar';
 import StatusBadge from './StatusBadge';
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 
 type JobItemProps = {
   job: Job;
 };
 
 const JobItem = ({ job }: JobItemProps) => {
-  const { mutate: cancelJob, isPending, isSuccess, error } = useCancelJob();
-  const { job_id: id, productId, productName, status, progress } = job;
-  const isJobActive = isActive(job);
+  const { mutate: cancelJob, status: cancelStatus } = useCancelJob();
+  const { job_id: id, productId, productName, productImageUrl, status } = job;
+  const isActive = isActiveJob(job);
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 md:p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Link
-            to={generatePath(ROUTES.PRODUCT_DETAIL, { productId })}
-            className="font-medium hover:underline"
-          >
-            {productName}
-          </Link>
-          <p className="text-sm wrap-anywhere text-text-subdued">
-            {id}, started {DATE_FORMAT.format(new Date(job.created_at))}
-          </p>
-        </div>
+    <li className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 px-3 py-2.5 md:grid-cols-[2.75rem_minmax(17rem,4fr)_7rem_5fr_6rem] md:gap-x-4 lg:gap-x-6 md:px-5">
+      <div className="row-span-2 size-11 overflow-hidden rounded-md bg-placeholder">
+        {productImageUrl && (
+          <FadeImage
+            src={productImageUrl}
+            alt=""
+            className="size-full object-cover"
+          />
+        )}
+      </div>
+
+      <Link
+        to={generatePath(ROUTES.PRODUCT_DETAIL, { productId })}
+        viewTransition
+        className="truncate text-sm font-medium hover:underline md:text-base"
+      >
+        {productName}
+      </Link>
+
+      <div className="justify-self-end md:row-span-2 md:justify-self-start">
         <StatusBadge status={status} />
       </div>
 
-      <ProgressBar
-        label={`Progress of ${productName}`}
-        progress={progress}
-        isStopped={!isJobActive && status !== 'done'}
-      />
+      <div className="col-span-2 md:col-span-1 md:col-start-2">
+        <JobNote job={job} cancelStatus={cancelStatus} />
+      </div>
 
-      {isJobActive && (
-        <div className="self-end">
+      <div
+        className={`flex min-h-13 items-center md:min-h-11 md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 ${isActive ? 'col-span-2' : 'col-span-3'}`}
+      >
+        <ProgressBar
+          label={`Progress of ${productName}`}
+          progress={job.progress}
+          isStopped={!isActive && status !== 'done'}
+        />
+      </div>
+
+      {isActive && (
+        <div className="my-1 justify-self-end md:my-0 md:col-start-5 md:row-span-2 md:row-start-1">
           <Button
-            text={isPending ? 'Cancelling…' : 'Cancel job'}
-            disabled={isPending}
-            onClick={() => cancelJob(job)}
+            text="Cancel"
+            disabled={cancelStatus === 'pending'}
+            onClick={() => cancelJob(id)}
           />
         </div>
-      )}
-      {isSuccess && (
-        <p role="status" className="text-sm">
-          Cancel request received. The job stopped at {progress}%.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          The job was not cancelled. {error.message}
-        </p>
-      )}
-      {status === 'failed' && (
-        <p className="text-sm text-danger">{job.error}</p>
-      )}
-      {status === 'expired' && (
-        <p className="text-sm text-text-subdued">
-          The server no longer has this job, so its result is unknown.
-        </p>
       )}
     </li>
   );

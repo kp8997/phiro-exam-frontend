@@ -1,19 +1,19 @@
 import type { Job } from '../types/jobs';
+import isActiveJob from './isActiveJob';
 
 const STORAGE_KEY = 'phiro/jobs';
 
 export const getSavedJobs = (): Job[] =>
   JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
 
-export const saveJob = (job: Job) => {
-  const savedJobs = getSavedJobs();
-  const isSaved = savedJobs.some(({ job_id: id }) => id === job.job_id);
+const setSavedJobs = (jobs: Job[]) =>
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
 
-  const updatedJobs = isSaved
-    ? savedJobs.map(savedJob =>
-        savedJob.job_id === job.job_id ? job : savedJob
-      )
-    : [job, ...savedJobs];
+export const addJob = (job: Job) => setSavedJobs([job, ...getSavedJobs()]);
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedJobs));
-};
+export const updateActiveJob = (jobId: string, changes: Partial<Job>) =>
+  setSavedJobs(
+    getSavedJobs().map(job =>
+      job.job_id === jobId && isActiveJob(job) ? { ...job, ...changes } : job
+    )
+  );

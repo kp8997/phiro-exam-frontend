@@ -1,15 +1,21 @@
-import { Link } from 'react-router';
+import { Package } from 'lucide-react';
 
 import { ROUTES } from '../../../routes/constants';
+import LinkButton from '../../../shared/components/Button/LinkButton';
+import Message from '../../../shared/components/Message';
 
 const EmptyState = () => (
-  <div className="py-12 text-center">
-    <p className="font-medium">No jobs yet</p>
-    <p className="text-text-subdued">Open a product and start a job.</p>
-    <Link to={ROUTES.CATALOG} className="mt-4 inline-block py-2 underline">
-      Browse the catalog
-    </Link>
-  </div>
+  <Message
+    icon={Package}
+    title="No orders yet"
+    text="Open a product and order it. Its progress will appear here."
+  >
+    <LinkButton
+      text="Browse the catalog"
+      to={ROUTES.CATALOG}
+      intent="primary"
+    />
+  </Message>
 );
 
 export default EmptyState;

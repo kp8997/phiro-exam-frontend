@@ -1,12 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
 
 import request from '../../../shared/api/request';
-import { saveJob } from '../../../shared/utils/jobStorage';
+import { addJob } from '../../../shared/utils/jobStorage';
 import type { CreateJobResponse } from '../types';
 
 type CreateJobParams = {
   productId: string;
   productName: string;
+  productImageUrl?: string;
 };
 
 const createJob = ({ productName }: CreateJobParams) =>
@@ -19,11 +20,10 @@ const createJob = ({ productName }: CreateJobParams) =>
 const useCreateJob = () =>
   useMutation({
     mutationFn: createJob,
-    onSuccess: ({ job_id }, { productId, productName }) =>
-      saveJob({
+    onSuccess: ({ job_id }, product) =>
+      addJob({
+        ...product,
         job_id,
-        productId,
-        productName,
         status: 'queued',
         progress: 0,
         created_at: new Date().toISOString(),

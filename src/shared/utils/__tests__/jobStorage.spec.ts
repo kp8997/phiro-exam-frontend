@@ -1,5 +1,5 @@
 import type { Job } from '../../types/jobs';
-import { getSavedJobs, saveJob } from '../jobStorage';
+import { addJob, getSavedJobs, updateActiveJob } from '../jobStorage';
 
 const createJob = (jobId: string): Job => ({
   job_id: jobId,
@@ -21,20 +21,29 @@ describe('jobStorage', () => {
   });
 
   it('adds the newest job first', () => {
-    saveJob(createJob('job_1'));
-    saveJob(createJob('job_2'));
+    addJob(createJob('job_1'));
+    addJob(createJob('job_2'));
 
     expect(getSavedJobs()).toEqual([createJob('job_2'), createJob('job_1')]);
   });
 
   it('updates a saved job in place', () => {
-    saveJob(createJob('job_1'));
-    saveJob(createJob('job_2'));
-    saveJob({ ...createJob('job_1'), progress: 40 });
+    addJob(createJob('job_1'));
+    addJob(createJob('job_2'));
+    updateActiveJob('job_1', { progress: 40 });
 
     expect(getSavedJobs()).toEqual([
       createJob('job_2'),
       { ...createJob('job_1'), progress: 40 },
+    ]);
+  });
+
+  it('never changes a finished job', () => {
+    addJob({ ...createJob('job_1'), status: 'cancelled' });
+    updateActiveJob('job_1', { status: 'running', progress: 40 });
+
+    expect(getSavedJobs()).toEqual([
+      { ...createJob('job_1'), status: 'cancelled' },
     ]);
   });
 });

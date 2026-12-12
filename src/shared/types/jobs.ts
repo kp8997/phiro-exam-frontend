@@ -12,4 +12,5 @@ export type JobResponse = {
 export type Job = JobResponse & {
   productId: string;
   productName: string;
+  productImageUrl?: string;
 };

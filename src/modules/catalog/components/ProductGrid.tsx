@@ -1,30 +1,35 @@
 import { useEffect } from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
-import { CARD_HEIGHT } from '../constants';
-import useColumnCount from '../hooks/useColumnCount';
 import type { Asset } from '../../../shared/types/assets';
+import useColumnCount from '../hooks/useColumnCount';
 import ProductCard from './ProductCard';
+import ProductCardSkeleton from './ProductCardSkeleton';
 
+const CARD_HEIGHT = 240;
 const OVERSCAN_ROWS = 2;
-const LOAD_MORE_THRESHOLD = 30;
+const LOAD_MORE_THRESHOLD = 100;
+const SKELETON_COUNT = 24;
+const SKELETON_DELAY_MS = 100;
 
 const keepWindowScroll = () => {};
 
 type ProductGridProps = {
   products: Asset[];
+  hasMore: boolean;
   canLoadMore: boolean;
   onLoadMore: VoidFunction;
 };
 
 const ProductGrid = ({
   products,
+  hasMore,
   canLoadMore,
   onLoadMore,
 }: ProductGridProps) => {
   const columnCount = useColumnCount();
   const virtualizer = useWindowVirtualizer({
-    count: products.length,
+    count: products.length + (hasMore ? SKELETON_COUNT : 0),
     lanes: columnCount,
     estimateSize: () => CARD_HEIGHT,
     overscan: OVERSCAN_ROWS,
@@ -45,20 +50,29 @@ const ProductGrid = ({
       className="relative -mx-2"
       style={{ height: virtualizer.getTotalSize() }}
     >
-      {virtualItems.map(({ index, lane, start }) => (
-        <li
-          key={products[index].id}
-          className="absolute top-0 p-2 transition-opacity duration-200 starting:opacity-0"
-          style={{
-            width: `${100 / columnCount}%`,
-            height: CARD_HEIGHT,
-            left: `${(100 / columnCount) * lane}%`,
-            transform: `translateY(${start}px)`,
-          }}
-        >
-          <ProductCard product={products[index]} />
-        </li>
-      ))}
+      {virtualItems.map(({ index, lane, start }) => {
+        const product = products[index];
+
+        return (
+          <li
+            key={product?.id ?? index}
+            aria-hidden={!product}
+            className="absolute top-0 p-2"
+            style={{
+              width: `${100 / columnCount}%`,
+              height: CARD_HEIGHT,
+              left: `${(100 / columnCount) * lane}%`,
+              transform: `translateY(${start}px)`,
+            }}
+          >
+            {product ? (
+              <ProductCard product={product} />
+            ) : (
+              <ProductCardSkeleton delayMs={lane * SKELETON_DELAY_MS} />
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 };

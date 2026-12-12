@@ -1,24 +1,26 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import request from '../../../shared/api/request';
-import type { Job, JobResponse } from '../../../shared/types/jobs';
-import { saveJob } from '../../../shared/utils/jobStorage';
+import type { JobResponse } from '../../../shared/types/jobs';
+import {
+  getSavedJobs,
+  updateActiveJob,
+} from '../../../shared/utils/jobStorage';
 import { JOBS_QUERY_KEY } from '../constants';
 
-const cancelJob = (job: Job) =>
-  request<JobResponse>(`/api/jobs/${job.job_id}/cancel`, { method: 'POST' });
+const cancelJob = (jobId: string) =>
+  request<JobResponse>(`/api/jobs/${jobId}/cancel`, { method: 'POST' });
 
 const useCancelJob = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: cancelJob,
-    onSuccess: async (response, job) => {
-      await queryClient.cancelQueries({ queryKey: JOBS_QUERY_KEY });
-      saveJob({ ...job, ...response });
+    onSuccess: (response, jobId) => {
+      updateActiveJob(jobId, response);
+      queryClient.setQueryData(JOBS_QUERY_KEY, getSavedJobs());
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: JOBS_QUERY_KEY }),
+    onError: () => queryClient.invalidateQueries({ queryKey: JOBS_QUERY_KEY }),
   });
 };
 

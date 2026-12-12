@@ -56,6 +56,7 @@ const useViewerGestures = (frameCount: number) => {
     },
     {
       target: viewerRef,
+      enabled: frameCount > 0,
       eventOptions: { passive: false },
       pinch: {
         from: () => [scale, 0],
