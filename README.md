@@ -8,8 +8,8 @@ In the app, a "job" from the brief is called an "order", because that is the wor
 
 ### Overview
 
-- I design this application toward the perspective of a user who buys furniture online. Focus on UX/UI and bring the smooth, straightforward, simple-to-use feeling while keep consistency across page and behavior.
-- Handle edge cases, error states, loading states, empty states properly, slow connection, multiple devices, screen sizes and show clear message for user to understand.
+- I designed this application from the perspective of someone who buys furniture online. It should feel smooth, simple and consistent on every page.
+- It handles loading, empty and error states, slow connections and different screen sizes, with clear messages for the user.
 
 ### Project Scaffold
 
@@ -18,16 +18,15 @@ The folder structure and coding conventions follow the style I use in my work at
 ### Component design
 
 - Inspired from my previous work at Employment Hero too, the naming and the file type like apiCalls, hooks, utils, component.
-- I use `index.tsx` as the entry point for each module.
-- All components should be lazy-loaded.
+- Each module has an `index.ts` as its entry point, and `components/index.tsx` is the page.
+- Each page is lazy-loaded, and product images load only when they are needed.
 - External libraries: Use `useQuery` hook from TanStack Query for data fetching and caching. Use `useInfiniteQuery` hook from TanStack Query for pagination.
 
 ### Design stuff
 
-- At first, I keep really simple design for those pages compare to my portfolio website, no fancy style, animation, transition effects for this take-home project.
-- Focus on feature and UX rather than design.
-- When most of feature are accomplished, I'll gradually enhance the design as well as animation
-- Color palette: I consult color palette on Pinterest for interior design style
+- I started with a simple design and focused on features and UX first.
+- When most features were done, I improved the design and added small animations.
+- The color palette is inspired by interior design palettes on Pinterest.
 
 ### Keyboard Support
 
@@ -53,10 +52,10 @@ In Safari, links need `Option+Tab`, unless "Press Tab to highlight each item on 
 - On a slow connection, the four main sides load first, one by one, so the customer can rotate the product as soon as possible. The other angles follow.
 - Known limit: the backend serves each angle as a 1920px PNG of about 945 kB, so the 36 angles are about 33 MB. Smaller images from the backend would help the most. In a quick test, one angle as a 640px JPEG was 27 kB. The full size would then only be needed for zooming.
 
-### Manual test plan
+### Manual testing
 
 - I manually tested on my real device for desktop, mobile, and tablet devices
-- I tested all the pages for across different browsers like chrome, safari,firefox
+- I tested all the pages in different browsers: Chrome, Safari and Firefox
 - I tested on performance for different network conditions (fast, slow, on 4g, on 3g, on slow 3g, etc)
 - I tested on behaviors like hover, clicking, typing, scrolling, touching, dragging, swiping, pinch and zoom
 
@@ -152,6 +151,8 @@ The backend allows 120 requests per minute. If a test run reaches that limit, th
 npm run build
 npm run preview
 ```
+
+Open http://localhost:4173.
 
 ## Project structure - Example on a module
 
